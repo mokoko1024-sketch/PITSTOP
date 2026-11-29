@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITSTOP - Login & Sign Up</title>
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    main {
+      max-width: 480px;
+      margin: 54px auto;
+      padding: 0 20px;
+      animation: loginFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes loginFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .auth-hero {
+      background-color: var(--team-header-bg);
+      color: #FFF;
+      padding: 26px 28px;
+      border-bottom: 4px solid var(--team-primary);
+      transition: background-color 0.25s, border-color 0.25s;
+    }
+
+    .auth-badge {
+      display: inline-block;
+      background-color: var(--team-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .auth-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .auth-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .auth-body {
+      padding: 24px 28px 28px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: #C6C6C6;
+      padding: 4px;
+      border-radius: 4px;
+      margin-bottom: 22px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #444;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .auth-tab.active {
+      background-color: #FFFFFF;
+      color: #111;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #222;
+    }
+
+    .form-input,
+    .form-select {
+      background-color: #ECECEC;
+      border: 1.5px solid transparent;
+      border-radius: 4px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #111;
+      outline: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      background-color: #FFFFFF;
+      border-color: var(--team-primary);
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 6px;
+      background-color: var(--team-primary);
+      color: #FFF;
+      border: none;
+      border-radius: 4px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-submit:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 20px 0;
+      color: #555;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #BDBDBD;
+    }
+
+    .divider span {
+      padding: 0 10px;
+    }
+
+    .btn-guest {
+      width: 100%;
+      background-color: #ECECEC;
+      color: #222;
+      border: 1px solid #C2C2C2;
+      border-radius: 4px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .btn-guest:hover {
+      background-color: #FFFFFF;
+    }
+
+    .feedback-msg {
+      margin-top: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header></header>
+
+  <main>
+    <section class="auth-panel">
+      <div class="auth-hero">
+        <span class="auth-badge">PITSTOP PADDOCK PASS</span>
+        <h1 class="auth-title" id="auth-title">회원 로그인</h1>
+        <p class="auth-sub" id="auth-sub">PITSTOP 계정으로 로그인하여 선호 팀 테마와 프로필을 동기화하세요.</p>
+      </div>
+
+      <div class="auth-body">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">로그인</button>
+          <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">회원가입</button>
+        </div>
+
+        <!-- 로그인 폼 -->
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label" for="login-id">회원 ID 또는 이메일</label>
+            <input type="text" id="login-id" class="form-input" placeholder="가입한 회원 ID 또는 이메일 입력" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-pw">비밀번호</label>
+            <input type="password" id="login-pw" class="form-input" placeholder="비밀번호를 입력하세요" required />
+          </div>
+
+          <button type="submit" class="btn-submit" id="btn-login">로그인하기</button>
+        </form>
+
+        <!-- 회원가입 폼 -->
+        <form id="signup-form" class="hidden" onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <label class="form-label" for="signup-id">회원 ID (영문/숫자)</label>
+            <input type="text" id="signup-id" class="form-input" placeholder="예: tifosi_kr" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-pw">비밀번호</label>
+            <input type="password" id="signup-pw" class="form-input" placeholder="비밀번호를 입력하세요" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-nick">닉네임</label>
+            <input type="text" id="signup-nick" class="form-input" placeholder="예: 모코코" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-email">이메일</label>
+            <input type="email" id="signup-email" class="form-input" placeholder="fan@pitstop.kr" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-team">선호 F1 팀 테마</label>
+            <select id="signup-team" class="form-select" onchange="previewSignupTeam(this.value)"></select>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btn-signup">회원가입 및 로그인</button>
+        </form>
+
+        <div class="feedback-msg" id="auth-feedback"></div>
+
+        <div class="divider"><span>OR</span></div>
+
+        <button type="button" class="btn-guest" onclick="enterGuestMode()">
+          게스트(guest_f1) 모드로 계속하기
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    renderGlobalHeader('settings');
+
+    const SUPABASE_URL = window.SUPABASE_URL || '';
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || '';
+    let supabaseClient = null;
+
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    // common.js의 F1_TEAM_THEMES에서 팀 선택 옵션 자동 생성
+    function populateTeamOptions() {
+      const selectEl = document.getElementById('signup-team');
+      const savedTeam = getSavedTeamId();
+      selectEl.innerHTML = Object.values(F1_TEAM_THEMES).map(team => `
+        <option value="${team.id}" ${team.id === savedTeam ? 'selected' : ''}>
+          ${team.nameKo} (${team.nameEn})
+        </option>
+      `).join('');
+    }
+
+    function previewSignupTeam(teamId) {
+      applyTeamTheme(teamId);
+    }
+
+    function switchAuthTab(mode) {
+      const loginForm = document.getElementById('login-form');
+      const signupForm = document.getElementById('signup-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const titleEl = document.getElementById('auth-title');
+      const subEl = document.getElementById('auth-sub');
+      const feedbackEl = document.getElementById('auth-feedback');
+
+      feedbackEl.textContent = '';
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        titleEl.textContent = '회원 로그인';
+        subEl.textContent = 'PITSTOP 계정으로 로그인하여 선호 팀 테마와 프로필을 동기화하세요.';
+      } else {
+        loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        tabLogin.classList.remove('active');
+        tabSignup.classList.add('active');
+        titleEl.textContent = '신규 회원가입';
+        subEl.textContent = '나만의 회원 ID와 응원 팀을 등록하고 패독에 합류하세요.';
+      }
+    }
+
+    function setFeedback(msg, isError = false) {
+      const el = document.getElementById('auth-feedback');
+      el.style.color = isError ? '#DC2626' : '#15803d';
+      el.textContent = msg;
+    }
+
+    // settings.html 및 common.js와 100% 동일한 localStorage 키에 세션 저장
+    function savePitstopSession(user) {
+      const validTeam = F1_TEAM_THEMES[user.favorite_team] ? user.favorite_team : 'f1_default';
+      localStorage.setItem('pitstop_user_id', user.user_id);
+      localStorage.setItem('pitstop_user_nickname', user.nickname || user.user_id);
+      localStorage.setItem('pitstop_user_email', user.email || '');
+      localStorage.setItem('pitstop_fav_driver', user.favorite_driver || '');
+      localStorage.setItem('pitstop_user_bio', user.bio || '');
+      localStorage.setItem('pitstop_race_notify', String(user.race_notify !== false));
+      localStorage.setItem('pitstop_team_theme', validTeam);
+      applyTeamTheme(validTeam);
+    }
+
+    // 1. 로그인 처리 (이메일 특수문자 안전 처리 + 대소문자/공백 유연 매칭)
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        setFeedback('Supabase 연결이 설정되지 않았습니다.', true);
+        return;
+      }
+
+      const rawInput = document.getElementById('login-id').value.trim();
+      const rawPassword = document.getElementById('login-pw').value.trim();
+      const btn = document.getElementById('btn-login');
+
+      btn.disabled = true;
+      btn.textContent = '계정 확인 중...';
+
+      try {
+        const targetColumn = rawInput.includes('@') ? 'email' : 'user_id';
+
+        const { data, error } = await supabaseClient
+          .from('users')
+          .select('*')
+          .ilike(targetColumn, rawInput)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          setFeedback(`등록되지 않은 ${targetColumn === 'email' ? '이메일' : '회원 ID'}입니다.`, true);
+          return;
+        }
+
+        if (String(data.password).trim() !== rawPassword) {
+          setFeedback('비밀번호가 일치하지 않습니다.', true);
+          return;
+        }
+
+        savePitstopSession(data);
+        setFeedback(`✓ 환영합니다, ${data.nickname}님! 설정 페이지로 이동합니다.`);
+        setTimeout(() => {
+          window.location.href = './settings.html';
+        }, 700);
+      } catch (err) {
+        console.error('로그인 오류:', err);
+        setFeedback('로그인 처리 중 오류가 발생했습니다: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '로그인하기';
+      }
+    }
+
+    // 2. 회원가입 처리 (users 테이블에 직접 INSERT)
+    async function handleSignup(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        setFeedback('Supabase 연결이 설정되지 않았습니다.', true);
+        return;
+      }
+
+      const userId = document.getElementById('signup-id').value.trim();
+      const password = document.getElementById('signup-pw').value.trim();
+      const nickname = document.getElementById('signup-nick').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const favoriteTeam = document.getElementById('signup-team').value;
+      const btn = document.getElementById('btn-signup');
+
+      if (userId === 'guest_f1') {
+        setFeedback('guest_f1은 예약된 게스트 ID입니다. 다른 ID를 사용해 주세요.', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '계정 생성 중...';
+
+      try {
+        const { data: existing } = await supabaseClient
+          .from('users')
+          .select('user_id')
+          .eq('user_id', userId)
+          .maybeSingle();
+
+        if (existing) {
+          setFeedback('이미 사용 중인 회원 ID입니다.', true);
+          return;
+        }
+
+        const newUser = {
+          user_id: userId,
+          password: password,
+          nickname: nickname,
+          email: email,
+          favorite_team: favoriteTeam,
+          favorite_driver: '',
+          bio: '',
+          race_notify: true
+        };
+
+        const { error } = await supabaseClient
+          .from('users')
+          .insert(newUser);
+
+        if (error) throw error;
+
+        savePitstopSession(newUser);
+        setFeedback('✓ 회원가입이 완료되었습니다! 설정 페이지로 이동합니다.');
+        setTimeout(() => {
+          window.location.href = './settings.html';
+        }, 700);
+      } catch (err) {
+        console.error('회원가입 오류:', err);
+        setFeedback('회원가입 실패: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '회원가입 및 로그인';
+      }
+    }
+
+    // 3. 게스트 모드 진입
+    function enterGuestMode() {
+      localStorage.setItem('pitstop_user_id', 'guest_f1');
+      localStorage.setItem('pitstop_user_nickname', 'GUEST');
+      localStorage.setItem('pitstop_user_email', 'guest@pitstop.kr');
+      localStorage.setItem('pitstop_team_theme', 'f1_default');
+      applyTeamTheme('f1_default');
+      window.location.href = './settings.html';
+    }
+
+    populateTeamOptions();
+  </script>
+</body>
+</html>

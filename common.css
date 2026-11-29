@@ -1,0 +1,368 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+:root {
+  /* 팀별 테마 변수 (기존 팀 테마 시스템 100% 유지) */
+  --team-primary: #E10600;
+  --team-secondary: #15151E;
+  --team-header-bg: #15151E;
+
+  /* 웜톤 베이스 팔레트 */
+  --warm-bg-page: #F6F3EE;
+  --warm-bg-panel: #EAE4DA;
+  --warm-bg-card: #F5F1EA;
+  --warm-bg-card-alt: #EFEAE1;
+  --warm-bg-hover: #FCFBF8;
+  --warm-border: #D6CEC2;
+  --warm-text-main: #1F1C18;
+  --warm-text-sub: #5C554C;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  background-color: var(--warm-bg-page) !important;
+  color: var(--warm-text-main);
+  min-height: 100vh;
+}
+
+/* =========================================
+   공통 상단 내비게이션 헤더 (팀 테마 유지)
+========================================= */
+header {
+  background-color: var(--team-header-bg);
+  border-bottom: 3px solid var(--team-primary);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+.logo-accent {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--team-primary);
+  display: inline-block;
+  box-shadow: 0 0 8px var(--team-primary);
+}
+
+.global-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-link.active {
+  color: #FFFFFF;
+  background-color: var(--team-primary);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.header-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.header-user-pill:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: var(--team-primary);
+}
+
+.user-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--team-primary);
+  display: inline-block;
+}
+
+/* =========================================
+   전 페이지 공통 웜톤 표면(Surface) 일괄 오버라이드
+   (팀별 포인트 컬러 및 헤더 배경은 영향받지 않음)
+========================================= */
+
+/* 1단계: 메인 패널 컨테이너 (#D9D9D9 대체 -> 웜 샌드 베이지) */
+.highlight-section,
+.next-gp-banner,
+.dash-panel,
+.gp-highlight-panel,
+.results-panel,
+.calendar-panel,
+.panel,
+.team-selector-bar,
+.driver-scroll-box,
+.garage-hero,
+.season-banner,
+.chart-panel,
+.roster-panel {
+  background-color: var(--warm-bg-panel) !important;
+  box-shadow: 0 4px 20px rgba(45, 35, 20, 0.06) !important;
+}
+
+/* 2단계: 내부 카드·리스트·입력창 (#ECECEC, #E2E2E2 대체 -> 소프트 웜 크림) */
+.hl-sub-btn,
+.ngp-countdown,
+.ngp-calendar-link,
+.ngp-session-box,
+.con-row,
+.drv-full-row,
+.countdown-box,
+.session-card,
+.tab-btn,
+.table-wrapper,
+.filter-btn,
+.race-card,
+.form-input,
+.toggle-row,
+.theme-card,
+.team-pill-btn,
+.driver-photo-box,
+.year-btn,
+.season-summary-box,
+.rank-row,
+.chart-container,
+.roster-card {
+  background-color: var(--warm-bg-card) !important;
+}
+
+.driver-card,
+.theme-card.default-f1-card {
+  background-color: var(--warm-bg-card-alt) !important;
+}
+
+/* 활성 탭·연도 버튼·필터는 기존 팀 테마 컬러 유지 */
+.tab-btn.active,
+.year-btn.active {
+  background-color: var(--team-primary) !important;
+  color: #FFFFFF !important;
+}
+
+.filter-btn.active {
+  background-color: var(--team-header-bg) !important;
+  color: #FFFFFF !important;
+}
+
+.team-pill-btn.active {
+  background-color: var(--warm-text-main) !important;
+  color: #FCFBF8 !important;
+}
+
+/* 3단계: 호버 및 선택된 카드 상태 (순백색 대신 따뜻한 크림 화이트) */
+.hl-sub-btn:hover,
+.ngp-calendar-link:hover,
+.con-row:hover,
+.drv-full-row:hover,
+.tab-btn:hover,
+.filter-btn:hover,
+.race-card:hover,
+.race-card.selected,
+.form-input:focus,
+.theme-card:hover,
+.theme-card.active,
+.theme-card.default-f1-card.active,
+.team-pill-btn:hover,
+.year-btn:hover,
+.rank-row:hover,
+.roster-card:hover,
+table.result-table tbody tr:hover {
+  background-color: var(--warm-bg-hover) !important;
+}
+
+/* 결선 강조 행 & 유리질 박스 */
+.ngp-session-row.main-race,
+.session-row.main-race {
+  background-color: var(--warm-bg-hover) !important;
+}
+
+.narrative-box,
+.driver-narrative,
+.driver-specs,
+.team-stats,
+.rc-driver-line {
+  background-color: rgba(252, 251, 248, 0.78) !important;
+}
+
+/* garage.html 좌측 그라데이션 오버레이 웜톤화 */
+.garage-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(238, 232, 222, 0.96) 0%,
+    rgba(238, 232, 222, 0.90) 48%,
+    rgba(238, 232, 222, 0.25) 76%,
+    rgba(238, 232, 222, 0.05) 100%
+  ) !important;
+}
+
+/* 웜톤 구분선 & 중립 뱃지 보정 */
+.panel-header,
+.session-header,
+.ngp-session-header,
+.rc-bottom,
+.rc-note,
+table.result-table td {
+  border-color: var(--warm-border) !important;
+}
+
+.kst-tag,
+.ngp-kst-tag,
+.rc-tag:not(.next):not(.quali-done):not(.done),
+.rc-change-tag:not(.changed) {
+  background-color: #DFD7CA !important;
+  color: #3D372E !important;
+}
+
+/* 차트 SVG 격자선 웜톤 보정 */
+svg.trend-svg line {
+  stroke: var(--warm-border) !important;
+}
+
+/* 스크롤바 웜톤화 */
+.driver-scroll-box::-webkit-scrollbar-track {
+  background: var(--warm-bg-panel) !important;
+}
+.driver-scroll-box::-webkit-scrollbar-thumb,
+.driver-full-list::-webkit-scrollbar-thumb,
+.team-selector-bar::-webkit-scrollbar-thumb,
+.history-scroll::-webkit-scrollbar-thumb {
+  background-color: #C4BBAE !important;
+  border-color: var(--warm-bg-panel) !important;
+}
+
+/* 모바일 반응형 대응 */
+@media (max-width: 900px) {
+  .garage-overlay {
+    background: rgba(238, 232, 222, 0.93) !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .header-inner {
+    height: auto;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+
+  .global-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+/* =========================================================
+   모바일 & APK 앱 전역 반응형 보강 (common.css 하단 추가)
+   ========================================================= */
+@media (max-width: 768px) {
+  header {
+    flex-wrap: wrap !important;
+    padding: 12px 16px !important;
+    gap: 10px !important;
+    height: auto !important;
+  }
+
+  /* 7개 메뉴가 오른쪽으로 잘리지 않고 화면 폭 안에서 자연스럽게 줄바꿈되도록 설정 */
+  header nav,
+  .nav-links,
+  .header-nav {
+    order: 3;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    white-space: normal !important;
+    gap: 8px 14px !important;
+    padding-top: 4px;
+  }
+
+  header nav a,
+  .nav-links a,
+  .header-nav a {
+    font-size: 12.5px !important;
+    padding: 4px 2px !important;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+/* =========================================================
+   전역 뷰포트 고정 및 줌 아웃 우측 여백 차단 (common.css 하단)
+   ========================================================= */
+html, body {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: clip !important; /* hidden보다 강력한 최신 모바일 가로 넘침 차단 */
+  margin: 0 !important;
+  padding: 0 !important;
+  touch-action: pan-y; /* 좌우 흔들림 및 핀치 줌 아웃 방지 */
+}
+
+header, main, footer, section, div {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+header {
+  width: 100% !important;
+  min-width: 0 !important;
+}

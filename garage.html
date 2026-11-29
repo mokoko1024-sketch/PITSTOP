@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITSTOP - Garage</title>
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <style>
+    main {
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 상단 팀 전환 바 */
+    .team-selector-bar {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .team-selector-bar::-webkit-scrollbar {
+      height: 5px;
+    }
+    .team-selector-bar::-webkit-scrollbar-thumb {
+      background-color: #BDBDBD;
+      border-radius: 999px;
+    }
+
+    .team-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: #ECECEC;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #222;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s, transform 0.15s, border-color 0.15s;
+    }
+
+    .team-pill-btn:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .team-pill-btn.active {
+      background-color: #111111;
+      color: #FFFFFF;
+    }
+
+    .pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 개러지 히어로 박스 */
+    .garage-hero {
+      position: relative;
+      width: 100%;
+      min-height: 620px;
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      animation: heroContainerFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes heroContainerFade {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .garage-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center right;
+      z-index: 1;
+    }
+
+    .garage-bg.animate-bg {
+      animation: garageBgReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes garageBgReveal {
+      from { opacity: 0.25; transform: scale(1.07); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .garage-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(232, 232, 232, 0.96) 0%,
+        rgba(232, 232, 232, 0.90) 48%,
+        rgba(232, 232, 232, 0.25) 76%,
+        rgba(232, 232, 232, 0.05) 100%
+      );
+      z-index: 2;
+    }
+
+    .garage-content {
+      position: relative;
+      z-index: 3;
+      width: 58%;
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .anim-block {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .garage-content.animate-in .anim-block {
+      animation: garageSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .garage-content.animate-in .anim-delay-1 { animation-delay: 0.05s; }
+    .garage-content.animate-in .anim-delay-2 { animation-delay: 0.12s; }
+    .garage-content.animate-in .anim-delay-3 { animation-delay: 0.19s; }
+    .garage-content.animate-in .anim-delay-4 { animation-delay: 0.26s; }
+    .garage-content.animate-in .anim-delay-5 { animation-delay: 0.33s; }
+
+    @keyframes garageSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .team-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 10px;
+    }
+    .team-color-bar {
+      width: 28px;
+      height: 4px;
+      border-radius: 2px;
+      transition: background-color 0.35s ease, width 0.35s ease;
+    }
+    .team-title {
+      font-size: 34px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.2;
+    }
+
+    .history-section {
+      border-top: 1px solid rgba(0, 0, 0, 0.15);
+      padding-top: 18px;
+    }
+    .sub-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-list li {
+      font-size: 13.5px;
+      color: #222;
+      display: flex;
+      gap: 12px;
+      line-height: 1.45;
+    }
+    .history-year {
+      font-weight: 700;
+      color: #111;
+      min-width: 58px;
+    }
+
+    .narrative-box {
+      background-color: rgba(255, 255, 255, 0.65);
+      border-left: 4px solid #111;
+      padding: 12px 16px;
+      border-radius: 0 4px 4px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+      line-height: 1.5;
+      word-break: keep-all;
+      transition: border-left-color 0.35s ease;
+    }
+
+    .team-desc {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #222;
+      word-break: keep-all;
+    }
+
+    .team-stats {
+      display: flex;
+      gap: 28px;
+      background-color: rgba(255, 255, 255, 0.78);
+      padding: 14px 20px;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+    .stat-item { display: flex; flex-direction: column; }
+    .stat-label { font-size: 11px; color: #666; font-weight: 600; }
+    .stat-value { font-size: 15px; font-weight: 800; color: #111; margin-top: 2px; }
+
+    @media (max-width: 900px) {
+      .garage-content { width: 100%; padding: 32px 24px; }
+      .garage-overlay { background: rgba(235, 235, 235, 0.92); }
+      .team-stats { flex-wrap: wrap; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header></header>
+
+  <main>
+    <!-- 상단 팀 전환 바 -->
+    <nav class="team-selector-bar" id="garage-team-bar" aria-label="F1 팀 선택"></nav>
+
+    <section class="garage-hero">
+      <div class="garage-bg" id="garage-bg"></div>
+      <div class="garage-overlay"></div>
+
+      <div class="garage-content" id="garage-content">
+        <div class="anim-block anim-delay-1">
+          <div class="team-badge">
+            <span class="team-color-bar" id="team-color-bar"></span>
+            <span id="team-en-name">SCUDERIA FERRARI HP</span>
+          </div>
+          <h1 class="team-title" id="team-ko-name">스쿠데리아 페라리</h1>
+        </div>
+
+        <div class="history-section anim-block anim-delay-2">
+          <div class="sub-label">HISTORY (역사)</div>
+          <ul class="history-list" id="team-history"></ul>
+        </div>
+
+        <div class="anim-block anim-delay-3">
+          <div class="sub-label">NARRATIVE (팀의 서사)</div>
+          <div class="narrative-box" id="team-narrative"></div>
+        </div>
+
+        <div class="anim-block anim-delay-4">
+          <div class="sub-label">DESCRIPTION (설명)</div>
+          <p class="team-desc" id="team-desc"></p>
+        </div>
+
+        <div class="team-stats anim-block anim-delay-5">
+          <div class="stat-item">
+            <span class="stat-label">BASE (본거지)</span>
+            <span class="stat-value" id="stat-base">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">FIRST ENTRY (첫 참가)</span>
+            <span class="stat-value" id="stat-entry">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">WORLD CHAMPIONSHIPS</span>
+            <span class="stat-value" id="stat-titles">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    renderGlobalHeader('garage');
+
+    const TEAM_GARAGE_DATA = {
+      ferrari: {
+        shortName: '페라리',
+        koName: '스쿠데리아 페라리',
+        enName: 'Scuderia Ferrari HP',
+        color: '#E8002D',
+        base: '이탈리아 마라넬로',
+        firstEntry: '1950년',
+        titles: '16회',
+        history: [
+          { year: '1950', text: '모나코 그랑프리를 통해 F1 월드 챔피언십 역사상 첫 데뷔' },
+          { year: '1961', text: '필 힐과 함께 첫 컨스트럭터 월드 챔피언십 타이틀 획득' },
+          { year: '2000~04', text: '미하엘 슈마허와 함께 드라이버 5연패 및 컨스트럭터 6연패 달성' }
+        ],
+        narrative: '"F1 그 자체의 역사이자 모든 드라이버가 꿈꾸는 붉은 심장, 도약하는 말의 자부심"',
+        desc: '1950년 포뮬러 1 출범 이후 단 한 시즌도 빠지지 않고 참가한 유일무이한 명문 팀입니다. 붉은 머신(Rosso Corsa)으로 상징되며 전 세계에서 가장 열정적인 팬덤인 티포시(Tifosi)의 지지를 받고 있습니다.',
+        bgImage: './images/ferrari.jpg'
+      },
+      mercedes: {
+        shortName: '메르세데스',
+        koName: '메르세데스-AMG 페트로나스',
+        enName: 'Mercedes-AMG Petronas F1 Team',
+        color: '#00A19B',
+        base: '영국 브래클리',
+        firstEntry: '1954년',
+        titles: '8회',
+        history: [
+          { year: '1954', text: '후안 마누엘 판지오와 함께 F1 데뷔 및 드라이버 챔피언십 석권' },
+          { year: '2010', text: '브라운 GP를 인수하며 워크스 팀으로 F1 전격 복귀' },
+          { year: '2014~21', text: '컨스트럭터 8연패라는 F1 역사상 전무후무한 왕조 구축' }
+        ],
+        narrative: '"완벽한 엔지니어링과 정밀함으로 하이브리드 시대를 지배한 은빛 화살(Silver Arrows)"',
+        desc: '독일의 자동차 명가 메르세데스의 워크스 팀으로, 2014년 터보 하이브리드 규정 도입 이후 압도적인 파워유닛 기술력과 전략을 바탕으로 8년 연속 컨스트럭터 챔피언에 올랐습니다.',
+        bgImage: './images/mercedes.jpg'
+      },
+      red_bull: {
+        shortName: '레드불',
+        koName: '오라클 레드불 레이싱',
+        enName: 'Oracle Red Bull Racing',
+        color: '#3671C6',
+        base: '영국 밀턴킨스',
+        firstEntry: '2005년',
+        titles: '6회',
+        history: [
+          { year: '2005', text: '재규어 레이싱 인수 후 오라클 레드불 레이싱으로 F1 첫 출전' },
+          { year: '2010~13', text: '제바스티안 페텔과 함께 4년 연속 더블 챔피언십 달성' },
+          { year: '2022~23', text: '막스 베르스타펜과 함께 단일 시즌 최다승 기록을 경신하며 재패' }
+        ],
+        narrative: '"기존의 틀을 깨는 과감한 도전과 혁신적인 공기역학으로 정상에 오른 패기의 도전자"',
+        desc: '전통 자동차 제조사가 아닌 에너지 음료 기업이 창단해 F1 최정상에 오른 팀입니다. 혁신적인 차체 설계와 자체 드라이버 육성 아카데미를 통해 현대 F1의 판도를 바꿨습니다.',
+        bgImage: './images/red_bull.jpg'
+      },
+      mclaren: {
+        shortName: '맥라렌',
+        koName: '맥라렌 F1 팀',
+        enName: 'McLaren Formula 1 Team',
+        color: '#FF8000',
+        base: '영국 워킹',
+        firstEntry: '1966년',
+        titles: '9회',
+        history: [
+          { year: '1966', text: '창단자 브루스 맥라렌이 모나코 그랑프리에서 팀 첫 출전' },
+          { year: '1988', text: '세나-프로스트 듀오로 시즌 16경기 중 15승이라는 경이로운 기록 달성' },
+          { year: '2024', text: '26년 만에 컨스트럭터 월드 챔피언십 왕좌 탈환' }
+        ],
+        narrative: '"레이서의 열정으로 시작해 수많은 전설을 낳고 다시 정상으로 돌아온 파파야 오렌지의 부활"',
+        desc: '뉴질랜드 출신 드라이버 브루스 맥라렌이 창단한 전통의 강호입니다. 아일톤 세나, 알랭 프로스트, 미카 하키넨 등 시대를 풍미한 챔피언들을 배출했으며 최근 완벽한 부활에 성공했습니다.',
+        bgImage: './images/mclaren.jpg'
+      },
+      aston_martin: {
+        shortName: '애스턴 마틴',
+        koName: '애스턴 마틴 아람코',
+        enName: 'Aston Martin Aramco F1 Team',
+        color: '#229971',
+        base: '영국 실버스톤',
+        firstEntry: '1959년',
+        titles: '0회',
+        history: [
+          { year: '1959', text: 'DBR4 머신으로 F1 월드 챔피언십 첫 데뷔' },
+          { year: '2021', text: '레이싱 포인트를 리브랜딩하며 61년 만에 F1 그리드 복귀' },
+          { year: '2023', text: '페르난도 알론소와 함께 시즌 8회 포디움 달성하며 돌풍' }
+        ],
+        narrative: '"브리티시 레이싱 그린의 품격과 최첨단 인프라 투자로 미래의 왕좌를 겨냥하는 야망"',
+        desc: '영국을 대표하는 럭셔리 스포츠카 브랜드로, 실버스톤의 최첨단 신축 팩토리와 대규모 기술 인력 영입을 바탕으로 챔피언십 우승 경쟁팀으로 도약하고 있습니다.',
+        bgImage: './images/aston_martin.jpg'
+      },
+      rb: {
+        shortName: '레이싱 불스',
+        koName: '레이싱 불스',
+        enName: 'Visa Cash App Racing Bulls F1 Team',
+        color: '#6692FF',
+        base: '이탈리아 파엔차',
+        firstEntry: '2006년',
+        titles: '0회',
+        history: [
+          { year: '2006', text: '미나르디를 인수하며 스쿠데리아 토로 로소로 F1 데뷔' },
+          { year: '2008', text: '이탈리아 몬차 그랑프리에서 제바스티안 페텔이 팀 역사상 첫 우승 달성' },
+          { year: '2020', text: '알파타우리 시절 피에르 가슬리가 몬차에서 감격적인 두 번째 우승 기록' }
+        ],
+        narrative: '"미래의 월드 챔피언들이 거쳐 가는 젊은 에너지와 패기의 요람"',
+        desc: '이탈리아 파엔차에 거점을 둔 레드불의 자매 팀으로, 수많은 F1 슈퍼스타를 배출한 주니어 육성의 산실입니다. 젊은 감각의 브랜딩과 날카로운 중위권 경쟁력을 보여주고 있습니다.',
+        bgImage: './images/rb.jpg'
+      },
+      audi: {
+        shortName: '아우디',
+        koName: '아우디 F1 팀',
+        enName: 'Audi F1 Team',
+        color: '#F50537',
+        base: '스위스 힌빌 / 독일 노이부르크',
+        firstEntry: '2026년',
+        titles: '0회',
+        history: [
+          { year: '1993', text: '전신인 자우버(Sauber) F1 팀이 남아프리카 그랑프리에서 첫 데뷔' },
+          { year: '2022', text: '아우디가 2026년 신규 파워유닛 규정에 맞춘 F1 워크스 참전 공식 선언' },
+          { year: '2026', text: '자우버 인수를 완료하고 아우디 자체 파워유닛을 탑재한 팩토리 팀으로 출범' }
+        ],
+        narrative: '"기술을 통한 진보(Vorsprung durch Technik), 모터스포츠의 제왕이 F1 무대에 새기는 네 개의 링"',
+        desc: '르망 24시와 WRC를 제패한 독일의 자동차 명가 아우디가 스위스 자우버의 섀시 노하우와 독일 노이부르크의 자체 엔진 기술력을 결합해 출범시킨 팩토리 팀입니다.',
+        bgImage: './images/audi.jpg'
+      },
+      haas: {
+        shortName: '하스',
+        koName: '머니그램 하스 F1 팀',
+        enName: 'MoneyGram Haas F1 Team',
+        color: '#B6BABD',
+        base: '미국 캐나폴리스',
+        firstEntry: '2016년',
+        titles: '0회',
+        history: [
+          { year: '2016', text: '30년 만에 탄생한 미국 국적 F1 팀으로 호주 개막전 데뷔 포인트 획득' },
+          { year: '2018', text: '창단 3년 만에 컨스트럭터 챔피언십 5위라는 최고 성적 달성' },
+          { year: '2022', text: '브라질 상파울루 그랑프리에서 케빈 마그누센이 팀 첫 폴 포지션 획득' }
+        ],
+        narrative: '"가장 효율적인 실용주의와 아메리칸 프론티어 정신으로 거함들에 맞서는 다윗"',
+        desc: '미국 나스카(NASCAR)의 명문 팀 오너 진 하스가 창단한 팀입니다. 외부 기술 파트너십을 극대화하는 독창적인 운영 방식으로 F1 그리드에서 끈질긴 저력을 발휘하고 있습니다.',
+        bgImage: './images/haas.jpg'
+      },
+      williams: {
+        shortName: '윌리엄스',
+        koName: '윌리엄스 레이싱',
+        enName: 'Williams Racing',
+        color: '#00A0DE',
+        base: '영국 그로브',
+        firstEntry: '1977년',
+        titles: '9회',
+        history: [
+          { year: '1977', text: '프랭크 윌리엄스와 패트릭 헤드가 윌리엄스 그랑프리 엔지니어링 설립' },
+          { year: '1980~97', text: '컨스트럭터 챔피언십 9회, 드라이버 챔피언십 7회를 휩쓴 황금기 구가' },
+          { year: '2020~', text: '도릴턴 캐피털 인수 이후 대대적인 체질 개선과 명가 재건 프로젝트 돌입' }
+        ],
+        narrative: '"순수한 레이싱 열정으로 F1의 한 시대를 지배했던 영국의 자존심, 명가의 귀환을 향한 질주"',
+        desc: '프라이빗 팀으로 시작해 F1 역사상 가장 위대한 왕조 중 하나를 건설했던 전통의 명가입니다. 나이젤 만셀, 아일톤 세나, 데이먼 힐 등 수많은 레전드가 윌리엄스 머신을 몰았습니다.',
+        bgImage: './images/williams.jpg'
+      },
+      alpine: {
+        shortName: '알핀',
+        koName: 'BWT 알핀 F1 팀',
+        enName: 'BWT Alpine Formula One Team',
+        color: '#FF87BC',
+        base: '영국 엔스톤',
+        firstEntry: '1977년',
+        titles: '2회',
+        history: [
+          { year: '1977', text: '르노(Renault) F1 팀으로 데뷔하며 F1 역사상 최초의 터보 엔진 시대 개척' },
+          { year: '2005~06', text: '페르난도 알론소와 함께 2년 연속 드라이버·컨스트럭터 더블 챔피언 달성' },
+          { year: '2021', text: '르노 그룹의 스포츠카 브랜드 알핀(Alpine)으로 리브랜딩하며 헝가리 GP 우승' }
+        ],
+        narrative: '"프렌치 블루의 우아함과 레이싱 헤리티지를 계승하며 새로운 도약을 준비하는 혁신가"',
+        desc: '프랑스 자동차 그룹 르노의 모터스포츠 DNA를 계승한 팀입니다. 영국 엔스톤 팩토리의 공기역학 노하우를 바탕으로 다시 한번 포디움 정상을 노리고 있습니다.',
+        bgImage: './images/alpine.jpg'
+      },
+      cadillac: {
+        shortName: '캐딜락',
+        koName: '캐딜락 F1 팀',
+        enName: 'Cadillac Formula 1 Team',
+        color: '#C5A059',
+        base: '미국 피셔스 / 영국 실버스톤',
+        firstEntry: '2026년',
+        titles: '0회',
+        history: [
+          { year: '2023', text: '제너럴 모터스(GM)와 안드레티 글로벌이 F1 신규 팀 참가 프로젝트 발표' },
+          { year: '2024', text: 'F1 및 FIA로부터 2026 시즌 11번째 공식 컨스트럭터 참가 원칙적 승인 획득' },
+          { year: '2026', text: '미국 자동차 거인 GM의 캐딜락 브랜드를 앞세워 F1 그리드에 전격 데뷔' }
+        ],
+        narrative: '"아메리칸 럭셔리와 거대 자동차 산업의 자존심을 걸고 F1 무대에 상륙한 11번째 도전자"',
+        desc: '미국 최대 자동차 제조사 제너럴 모터스(GM)의 플래그십 브랜드 캐딜락이 출범시킨 F1 팀입니다. 미국 본토와 영국 모터스포츠 밸리를 잇는 글로벌 인프라로 F1의 새로운 지평을 열고 있습니다.',
+        bgImage: './images/cadillac.jpg'
+      }
+    };
+
+    function renderTeamSelectorBar(activeKey) {
+      const bar = document.getElementById('garage-team-bar');
+      bar.innerHTML = Object.entries(TEAM_GARAGE_DATA).map(([key, team]) => {
+        const isActive = key === activeKey;
+        return `
+          <button type="button" class="team-pill-btn ${isActive ? 'active' : ''}" onclick="changeGarageTeam('${key}')">
+            <span class="pill-dot" style="background-color: ${team.color};"></span>
+            <span>${team.shortName}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function changeGarageTeam(teamKey) {
+      window.location.hash = teamKey;
+      selectTeam(teamKey);
+    }
+
+    function triggerGarageAnimation() {
+      const contentEl = document.getElementById('garage-content');
+      const bgEl = document.getElementById('garage-bg');
+
+      contentEl.classList.remove('animate-in');
+      bgEl.classList.remove('animate-bg');
+      void contentEl.offsetWidth;
+      contentEl.classList.add('animate-in');
+      bgEl.classList.add('animate-bg');
+    }
+
+    function selectTeam(teamKey) {
+      const team = TEAM_GARAGE_DATA[teamKey] || TEAM_GARAGE_DATA.ferrari;
+      renderTeamSelectorBar(teamKey);
+
+      document.getElementById('team-color-bar').style.backgroundColor = team.color;
+      document.getElementById('team-en-name').textContent = team.enName;
+      document.getElementById('team-ko-name').textContent = team.koName;
+
+      document.getElementById('team-history').innerHTML = team.history.map(item => `
+        <li>
+          <span class="history-year">${item.year}</span>
+          <span>${item.text}</span>
+        </li>
+      `).join('');
+
+      const narrativeEl = document.getElementById('team-narrative');
+      narrativeEl.textContent = team.narrative;
+      narrativeEl.style.borderLeftColor = team.color;
+
+      document.getElementById('team-desc').textContent = team.desc;
+      document.getElementById('stat-base').textContent = team.base;
+      document.getElementById('stat-entry').textContent = team.firstEntry;
+      document.getElementById('stat-titles').textContent = team.titles;
+
+      document.getElementById('garage-bg').style.backgroundImage = `url('${team.bgImage}')`;
+
+      triggerGarageAnimation();
+    }
+
+    function syncTeamFromHash() {
+      const hashKey = window.location.hash.replace('#', '');
+      const savedTeam = typeof getSavedTeamId === 'function' ? getSavedTeamId() : 'ferrari';
+      const initialKey = TEAM_GARAGE_DATA[hashKey]
+        ? hashKey
+        : (TEAM_GARAGE_DATA[savedTeam] ? savedTeam : 'ferrari');
+      selectTeam(initialKey);
+    }
+
+    window.addEventListener('hashchange', syncTeamFromHash);
+    syncTeamFromHash();
+  </script>
+</body>
+</html>

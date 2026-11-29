@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITSTOP - Formula 1 Hub</title>
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <style>
+    main {
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: homePageFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes homePageFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 1단: 상단 메인 하이라이트 섹션 */
+    .highlight-section {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .yt-thumb-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: #111;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .yt-thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease, filter 0.35s ease;
+      filter: brightness(0.88);
+    }
+
+    .yt-thumb-card:hover img {
+      transform: scale(1.04);
+      filter: brightness(0.72);
+    }
+
+    .yt-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background-color: var(--team-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .yt-thumb-card:hover .yt-play-btn {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .yt-play-triangle {
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 12px 0 12px 21px;
+      border-color: transparent transparent transparent #FFFFFF;
+      margin-left: 5px;
+    }
+
+    .yt-top-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background-color: rgba(17, 17, 17, 0.85);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #FF0033;
+      display: inline-block;
+    }
+
+    .yt-bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 28px 16px 14px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.88), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .yt-overlay-title {
+      color: #FFF;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .yt-watch-pill {
+      background-color: #FF0033;
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .highlight-info-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hl-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hl-badge {
+      background-color: var(--team-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .hl-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: #555;
+    }
+
+    .hl-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .hl-desc {
+      font-size: 13.5px;
+      color: #444;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .hl-action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .hl-primary-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--team-header-bg);
+      color: #FFF;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 12px 18px;
+      border-radius: 4px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .hl-primary-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .hl-sub-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hl-sub-btn {
+      background-color: #ECECEC;
+      color: #111;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 4px;
+      text-align: center;
+      transition: background-color 0.15s;
+    }
+
+    .hl-sub-btn:hover {
+      background-color: #FFFFFF;
+    }
+
+    /* 2단: 다음 그랑프리 풀-와이드 배너 */
+    .next-gp-banner {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .ngp-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ngp-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ngp-round-badge {
+      background-color: var(--team-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .ngp-status-badge {
+      background-color: #222;
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .ngp-main-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.25;
+    }
+
+    .ngp-sub-circuit {
+      font-size: 14px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .ngp-bottom-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .ngp-countdown {
+      display: inline-flex;
+      gap: 14px;
+      background-color: #ECECEC;
+      padding: 12px 18px;
+      border-radius: 4px;
+      border-left: 4px solid var(--team-primary);
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 42px;
+    }
+
+    .cd-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    .ngp-calendar-link {
+      background-color: #ECECEC;
+      color: #111;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 12px 18px;
+      border-radius: 4px;
+      transition: background-color 0.15s;
+    }
+
+    .ngp-calendar-link:hover {
+      background-color: #FFFFFF;
+    }
+
+    .ngp-session-box {
+      background-color: #ECECEC;
+      border-radius: 6px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ngp-session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #D4D4D4;
+      margin-bottom: 2px;
+    }
+
+    .ngp-session-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #111;
+    }
+
+    .ngp-kst-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      background-color: #D9D9D9;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #333;
+    }
+
+    .ngp-session-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      color: #222;
+    }
+
+    .ngp-session-row.main-race {
+      background-color: #FFFFFF;
+      font-weight: 800;
+      border-left: 3px solid var(--team-primary);
+    }
+
+    /* 3단: 하단 7 : 3 비율 그리드 (양쪽 패널 높이 완벽 정렬) */
+    .standings-ratio-grid {
+      display: grid;
+      grid-template-columns: 7fr 3fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .dash-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .dash-panel.driver-panel {
+      padding: 22px 18px;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .dash-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dash-more {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--team-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dash-more:hover {
+      text-decoration: underline;
+    }
+
+    /* 좌측(7fr): 컨스트럭터 순위 */
+    .constructor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .con-row {
+      background-color: #ECECEC;
+      padding: 12px 16px;
+      border-radius: 4px;
+      display: grid;
+      grid-template-columns: 32px 6px 1.15fr 1.25fr 84px;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #111;
+      transition: background-color 0.15s, transform 0.15s;
+    }
+
+    .con-row:hover {
+      background-color: #FFFFFF;
+      transform: translateX(2px);
+    }
+
+    .con-pos {
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .con-stripe {
+      width: 5px;
+      height: 22px;
+      border-radius: 2px;
+    }
+
+    .con-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .con-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .con-bar-bg {
+      flex: 1;
+      height: 8px;
+      background-color: #DCDCDC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .con-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .con-wins {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    .con-pts {
+      font-size: 14.5px;
+      font-weight: 800;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 우측(3fr): 좌측 컨스트럭터 높이에 딱 맞춰 늘어나는 스크롤 래퍼 */
+    .driver-scroll-wrapper {
+      position: relative;
+      flex: 1;
+      min-height: 480px;
+    }
+
+    .driver-full-list {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .driver-full-list::-webkit-scrollbar { width: 5px; }
+    .driver-full-list::-webkit-scrollbar-thumb { background-color: #BDBDBD; border-radius: 999px; }
+
+    .drv-full-row {
+      background-color: #ECECEC;
+      padding: 9px 12px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-decoration: none;
+      color: #111;
+      transition: background-color 0.15s, transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    .drv-full-row:hover {
+      background-color: #FFFFFF;
+      transform: translateX(2px);
+    }
+
+    .df-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .df-pos {
+      width: 20px;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .df-stripe {
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .df-name-box {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .df-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .df-team {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .df-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .df-pts {
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #111;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    @media (max-width: 960px) {
+      .highlight-section,
+      .next-gp-banner {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+      .standings-ratio-grid {
+        grid-template-columns: 1fr;
+      }
+      .con-row {
+        grid-template-columns: 28px 5px 1fr 75px;
+      }
+      .con-bar-wrap {
+        display: none;
+      }
+      .driver-scroll-wrapper {
+        position: static;
+        min-height: auto;
+      }
+      .driver-full-list {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header></header>
+
+  <main>
+    <!-- 1단: 최신 F1 전용 공식 하이라이트 섹션 -->
+    <section class="highlight-section">
+      <div id="yt-thumb-wrapper">
+        <div class="yt-thumb-card" style="display:flex; align-items:center; justify-content:center; color:#AAA; font-size:13px;">
+          최신 F1 공식 하이라이트 불러오는 중...
+        </div>
+      </div>
+
+      <div class="highlight-info-box">
+        <div>
+          <div class="hl-tag-row" style="margin-bottom: 10px;">
+            <span class="hl-badge">F1 OFFICIAL HIGHLIGHTS</span>
+            <span class="hl-date" id="hl-pub-date">FORMULA 1 YOUTUBE</span>
+          </div>
+          <h1 class="hl-title" id="hl-title">최신 F1 그랑프리 공식 하이라이트 영상</h1>
+          <p class="hl-desc" id="hl-desc" style="margin-top: 10px;">
+            F1 공식 유튜브 채널에서 F2·F3 등 하위 카테고리를 제외한 순수 Formula 1 최신 레이스·퀄리파잉 하이라이트만 자동으로 선별해 보여줍니다.
+          </p>
+        </div>
+
+        <div class="hl-action-group">
+          <a href="https://www.youtube.com/@Formula1/videos" target="_blank" rel="noopener" class="hl-primary-btn" id="hl-watch-btn">
+            ▶ YouTube 공식 영상 바로 시청하기
+          </a>
+          <div class="hl-sub-links">
+            <a href="./calendar.html" class="hl-sub-btn">전체 경기 결과 보기</a>
+            <a href="./history.html" class="hl-sub-btn">시즌 순위 추이 보기</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2단: 다음 그랑프리 정보 배너 -->
+    <section class="next-gp-banner" id="next-gp-banner">
+      <div class="ngp-left">
+        <div class="ngp-badge-row">
+          <span class="ngp-round-badge" id="ngp-round">ROUND -</span>
+          <span class="ngp-status-badge" id="ngp-status">NEXT GRAND PRIX</span>
+        </div>
+        <h2 class="ngp-main-title" id="ngp-title">다음 그랑프리 일정 불러오는 중...</h2>
+        <div class="ngp-sub-circuit" id="ngp-circuit">-</div>
+
+        <div class="ngp-bottom-row">
+          <div class="ngp-countdown">
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-days">00</span>
+              <span class="cd-label">DAYS</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-hours">00</span>
+              <span class="cd-label">HOURS</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-mins">00</span>
+              <span class="cd-label">MINS</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-secs">00</span>
+              <span class="cd-label">SECS</span>
+            </div>
+          </div>
+          <a href="./calendar.html" class="ngp-calendar-link">전체 캘린더 & 결과 →</a>
+        </div>
+      </div>
+
+      <div class="ngp-session-box">
+        <div class="ngp-session-header">
+          <span class="ngp-session-title">SESSION SCHEDULE</span>
+          <span class="ngp-kst-tag">한국 표준시 (KST)</span>
+        </div>
+        <div id="ngp-session-list">
+          <div class="ngp-session-row"><span>세션 일정 불러오는 중...</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3단: 7 : 3 비율 순위 섹션 -->
+    <section class="standings-ratio-grid">
+      <div class="dash-panel">
+        <div class="dash-header">
+          <span class="dash-title">CONSTRUCTOR STANDINGS (컨스트럭터 챔피언십 순위)</span>
+          <a href="./garage.html" class="dash-more">전체 팀 상세 보기 →</a>
+        </div>
+        <div class="constructor-list" id="home-constructor-list">
+          <p style="font-size: 13px; color: #555;">컨스트럭터 순위를 불러오는 중...</p>
+        </div>
+      </div>
+
+      <div class="dash-panel driver-panel">
+        <div class="dash-header">
+          <span class="dash-title">DRIVER STANDINGS</span>
+          <a href="./driver.html" class="dash-more">전체 →</a>
+        </div>
+        <div class="driver-scroll-wrapper">
+          <div class="driver-full-list" id="home-driver-list">
+            <p style="font-size: 13px; color: #555;">드라이버 순위를 불러오는 중...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    renderGlobalHeader('home');
+
+    const TEAM_COLOR_MAP = {
+      mercedes: '#00A19B',
+      red_bull: '#3671C6',
+      ferrari: '#E8002D',
+      mclaren: '#FF8000',
+      aston_martin: '#229971',
+      alpine: '#FF87BC',
+      williams: '#00A0DE',
+      rb: '#6692FF',
+      sauber: '#52E252',
+      audi: '#F50537',
+      cadillac: '#C5A059',
+      haas: '#B6BABD'
+    };
+
+    const TEAM_NAME_KO = {
+      mercedes: '메르세데스-AMG',
+      red_bull: '레드불 레이싱',
+      ferrari: '스쿠데리아 페라리',
+      mclaren: '맥라렌',
+      aston_martin: '애스턴 마틴',
+      alpine: '알핀 F1 팀',
+      williams: '윌리엄스 레이싱',
+      rb: '레이싱 불스',
+      sauber: '자우버',
+      audi: '아우디 F1 팀',
+      cadillac: '캐딜락 F1 팀',
+      haas: '하스 F1 팀'
+    };
+
+    const DRIVER_NAME_KO = {
+      antonelli: '안드레아 키미 안토넬리',
+      max_verstappen: '막스 베르스타펜',
+      hamilton: '루이스 해밀턴',
+      russell: '조지 러셀',
+      norris: '랜도 노리스',
+      leclerc: '샤를 르클레르',
+      piastri: '오스카 피아스트리',
+      hadjar: '아이작 하자르',
+      lawson: '리암 로슨',
+      gasly: '피에르 가슬리',
+      lindblad: '아비드 린드블라드',
+      colapinto: '프랑코 콜라핀토',
+      bearman: '올리버 베어먼',
+      bortoleto: '가브리엘 보르톨레토',
+      sainz: '카를로스 사인츠',
+      alonso: '페르난도 알론소',
+      ocon: '에스테반 오콘',
+      hulkenberg: '니코 휠켄베르크',
+      albon: '알렉산더 알본',
+      stroll: '랜스 스트롤',
+      bottas: '발테리 보타스',
+      perez: '세르히오 페레즈'
+    };
+
+    const GP_NAME_KO = {
+      'Australian Grand Prix': '호주 그랑프리',
+      'Chinese Grand Prix': '중국 그랑프리',
+      'Japanese Grand Prix': '일본 그랑프리',
+      'Bahrain Grand Prix': '바레인 그랑프리',
+      'Saudi Arabian Grand Prix': '사우디아라비아 그랑프리',
+      'Miami Grand Prix': '마이애미 그랑프리',
+      'Emilia Romagna Grand Prix': '에밀리아 로마냐 그랑프리',
+      'Monaco Grand Prix': '모나코 그랑프리',
+      'Spanish Grand Prix': '스페인 그랑프리',
+      'Canadian Grand Prix': '캐나다 그랑프리',
+      'Austrian Grand Prix': '오스트리아 그랑프리',
+      'British Grand Prix': '영국 그랑프리',
+      'Belgian Grand Prix': '벨기에 그랑프리',
+      'Hungarian Grand Prix': '헝가리 그랑프리',
+      'Dutch Grand Prix': '네덜란드 그랑프리',
+      'Italian Grand Prix': '이탈리아 그랑프리',
+      'Azerbaijan Grand Prix': '아제르바이잔 그랑프리',
+      'Singapore Grand Prix': '싱가포르 그랑프리',
+      'United States Grand Prix': '미국 그랑프리',
+      'Mexico City Grand Prix': '멕시코시티 그랑프리',
+      'São Paulo Grand Prix': '상파울루 그랑프리',
+      'Las Vegas Grand Prix': '라스베이거스 그랑프리',
+      'Qatar Grand Prix': '카타르 그랑프리',
+      'Abu Dhabi Grand Prix': '아부다비 그랑프리'
+    };
+
+    let homeCountdownTimer = null;
+
+    function formatKST(dateStr, timeStr) {
+      if (!dateStr) return '일정 미정';
+      const d = new Date(`${dateStr}T${timeStr || '12:00:00Z'}`);
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const week = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+      const hour = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${month}.${day} (${week}) ${hour}:${min}`;
+    }
+
+    function startHomeCountdown(targetDate) {
+      if (homeCountdownTimer) clearInterval(homeCountdownTimer);
+      function update() {
+        const diff = targetDate - new Date();
+        if (diff <= 0) {
+          document.getElementById('cd-days').textContent = '00';
+          document.getElementById('cd-hours').textContent = '00';
+          document.getElementById('cd-mins').textContent = '00';
+          document.getElementById('cd-secs').textContent = '00';
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      }
+      update();
+      homeCountdownTimer = setInterval(update, 1000);
+    }
+
+    async function loadLatestF1Highlight() {
+      const thumbWrapper = document.getElementById('yt-thumb-wrapper');
+      const titleEl = document.getElementById('hl-title');
+      const dateEl = document.getElementById('hl-pub-date');
+      const watchBtn = document.getElementById('hl-watch-btn');
+
+      const rssUrl = encodeURIComponent('https://www.youtube.com/feeds/videos.xml?channel_id=UCB_qr75-ydFVKSF9Dmo6izg');
+
+      const isPureF1 = (title) => {
+        const lower = title.toLowerCase();
+        const excludedKeywords = [
+          'f2', 'formula 2',
+          'f3', 'formula 3',
+          'f1 academy', 'academy',
+          'porsche', 'supercup',
+          'esports', 'sim racing'
+        ];
+        return !excludedKeywords.some(keyword => lower.includes(keyword));
+      };
+
+      try {
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+        if (!res.ok) throw new Error('RSS 피드 응답 오류');
+        const data = await res.json();
+
+        const items = data.items || [];
+        const f1OnlyItems = items.filter(item => isPureF1(item.title));
+
+        const highlight =
+          f1OnlyItems.find(item => item.title.toLowerCase().includes('race highlights')) ||
+          f1OnlyItems.find(item => item.title.toLowerCase().includes('highlights')) ||
+          f1OnlyItems[0];
+
+        if (!highlight) throw new Error('F1 하이라이트 항목 없음');
+
+        const videoId = highlight.guid.split(':').pop();
+        const maxResThumb = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+        const hqThumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+        const pubDate = highlight.pubDate ? highlight.pubDate.split(' ')[0] : 'LATEST';
+
+        titleEl.textContent = highlight.title;
+        dateEl.textContent = `업로드: ${pubDate}`;
+        watchBtn.href = highlight.link;
+
+        thumbWrapper.innerHTML = `
+          <a href="${highlight.link}" target="_blank" rel="noopener" class="yt-thumb-card" title="YouTube 공식 영상에서 시청하기">
+            <img src="${maxResThumb}" alt="${highlight.title}" onerror="this.onerror=null; this.src='${hqThumb}';" />
+            <div class="yt-top-badge">
+              <span class="live-dot"></span>
+              <span>FORMULA 1 OFFICIAL</span>
+            </div>
+            <div class="yt-play-btn">
+              <div class="yt-play-triangle"></div>
+            </div>
+            <div class="yt-bottom-bar">
+              <span class="yt-overlay-title">${highlight.title}</span>
+              <span class="yt-watch-pill">YouTube 시청 ↗</span>
+            </div>
+          </a>
+        `;
+      } catch (err) {
+        const fallbackUrl = 'https://www.youtube.com/@Formula1/videos';
+        titleEl.textContent = 'Formula 1 공식 레이스 하이라이트 아카이브';
+        dateEl.textContent = '@Formula1 공식 채널';
+        watchBtn.href = fallbackUrl;
+
+        thumbWrapper.innerHTML = `
+          <a href="${fallbackUrl}" target="_blank" rel="noopener" class="yt-thumb-card">
+            <div style="width:100%; height:100%; background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
+              <div class="yt-play-btn" style="position:static; transform:none;">
+                <div class="yt-play-triangle"></div>
+              </div>
+              <span style="color:#FFF; font-size:14px; font-weight:800;">Formula 1 공식 유튜브에서 최신 하이라이트 보기 ↗</span>
+            </div>
+          </a>
+        `;
+      }
+    }
+
+    async function loadHomeDashboard() {
+      try {
+        const [calRes, conRes, drvRes] = await Promise.all([
+          fetch('https://api.jolpi.ca/ergast/f1/current.json'),
+          fetch('https://api.jolpi.ca/ergast/f1/current/constructorStandings.json'),
+          fetch('https://api.jolpi.ca/ergast/f1/current/driverStandings.json')
+        ]);
+
+        if (calRes.ok) {
+          const calJson = await calRes.json();
+          const races = calJson.MRData.RaceTable.Races || [];
+          const now = new Date();
+          const targetRace = races.find(r => new Date(`${r.date}T${r.time || '14:00:00Z'}`) > now) || races[races.length - 1];
+
+          if (targetRace) {
+            const raceDate = new Date(`${targetRace.date}T${targetRace.time || '14:00:00Z'}`);
+            const isCompleted = raceDate <= now;
+            const koTitle = GP_NAME_KO[targetRace.raceName] || targetRace.raceName;
+
+            document.getElementById('ngp-round').textContent = `ROUND ${targetRace.round}`;
+            document.getElementById('ngp-status').textContent = isCompleted ? 'SEASON FINALE COMPLETED' : 'NEXT GRAND PRIX';
+            document.getElementById('ngp-title').textContent = `${koTitle} (${targetRace.raceName})`;
+            document.getElementById('ngp-circuit').textContent = `${targetRace.Circuit.circuitName} · ${targetRace.Circuit.Location.locality}, ${targetRace.Circuit.Location.country}`;
+
+            const sessions = [];
+            if (targetRace.FirstPractice) sessions.push({ name: 'Practice 1 (FP1)', time: formatKST(targetRace.FirstPractice.date, targetRace.FirstPractice.time) });
+            if (targetRace.SprintQualifying) {
+              sessions.push({ name: 'Sprint Qualifying', time: formatKST(targetRace.SprintQualifying.date, targetRace.SprintQualifying.time) });
+              if (targetRace.Sprint) sessions.push({ name: 'Sprint Race', time: formatKST(targetRace.Sprint.date, targetRace.Sprint.time) });
+            } else {
+              if (targetRace.SecondPractice) sessions.push({ name: 'Practice 2 (FP2)', time: formatKST(targetRace.SecondPractice.date, targetRace.SecondPractice.time) });
+              if (targetRace.ThirdPractice) sessions.push({ name: 'Practice 3 (FP3)', time: formatKST(targetRace.ThirdPractice.date, targetRace.ThirdPractice.time) });
+            }
+            if (targetRace.Qualifying) sessions.push({ name: 'Qualifying (예선)', time: formatKST(targetRace.Qualifying.date, targetRace.Qualifying.time) });
+            sessions.push({ name: 'Grand Prix Race (결선)', time: formatKST(targetRace.date, targetRace.time), isMain: true });
+
+            document.getElementById('ngp-session-list').innerHTML = sessions.map(s => `
+              <div class="ngp-session-row ${s.isMain ? 'main-race' : ''}">
+                <span>${s.name}</span>
+                <span style="font-variant-numeric: tabular-nums;">${s.time}</span>
+              </div>
+            `).join('');
+
+            startHomeCountdown(raceDate);
+          }
+        }
+
+        if (conRes.ok) {
+          const conJson = await conRes.json();
+          const conList = conJson.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings || [];
+          const maxPts = Math.max(...conList.map(c => parseFloat(c.points) || 0), 1);
+
+          document.getElementById('home-constructor-list').innerHTML = conList.map(item => {
+            const cId = item.Constructor.constructorId;
+            const name = TEAM_NAME_KO[cId] || item.Constructor.name;
+            const color = TEAM_COLOR_MAP[cId] || '#888';
+            const pts = parseFloat(item.points) || 0;
+            const ratio = Math.max((pts / maxPts) * 100, 3);
+
+            return `
+              <a href="./garage.html#${cId}" class="con-row">
+                <span class="con-pos">${item.position}</span>
+                <span class="con-stripe" style="background-color: ${color};"></span>
+                <span class="con-name">${name}</span>
+                <div class="con-bar-wrap">
+                  <div class="con-bar-bg">
+                    <div class="con-bar-fill" style="width: ${ratio}%; background-color: ${color};"></div>
+                  </div>
+                  <span class="con-wins">${item.wins}승</span>
+                </div>
+                <span class="con-pts">${item.points}pt</span>
+              </a>
+            `;
+          }).join('');
+        }
+
+        if (drvRes.ok) {
+          const drvJson = await drvRes.json();
+          const drvList = drvJson.MRData.StandingsTable.StandingsLists[0]?.DriverStandings || [];
+
+          document.getElementById('home-driver-list').innerHTML = drvList.map(item => {
+            const dId = item.Driver.driverId;
+            const cId = item.Constructors[0]?.constructorId || '';
+            const color = TEAM_COLOR_MAP[cId] || '#888';
+            const fullName = DRIVER_NAME_KO[dId] || `${item.Driver.givenName} ${item.Driver.familyName}`;
+            const teamName = TEAM_NAME_KO[cId] || item.Constructors[0]?.name || '';
+
+            return `
+              <a href="./driver.html#${dId}" class="drv-full-row">
+                <div class="df-left">
+                  <span class="df-pos">${item.position}</span>
+                  <span class="df-stripe" style="background-color: ${color};"></span>
+                  <div class="df-name-box">
+                    <span class="df-name">${fullName}</span>
+                    <span class="df-team">${teamName}</span>
+                  </div>
+                </div>
+                <div class="df-right">
+                  <span class="df-pts">${item.points}pt</span>
+                </div>
+              </a>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        console.warn('대시보드 API 로드 중 일부 오류:', err);
+      }
+    }
+
+    loadLatestF1Highlight();
+    loadHomeDashboard();
+  </script>
+</body>
+</html>

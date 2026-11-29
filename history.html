@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITSTOP - History</title>
+  <!-- 공통 CSS & 공통 테마/네비게이션 JS 연결 -->
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <style>
+    /* history.html 전용 레이아웃 & 애니메이션 스타일 */
+    main {
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: historyPageFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes historyPageFade {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 연도 전환 시 하단 섹션 부드러운 전환 효과 */
+    .history-content-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .history-content-wrap.animate-switch {
+      animation: seasonSwitchFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes seasonSwitchFade {
+      from {
+        opacity: 0.45;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 1. 상단 시즌 연도 선택 & 시즌 요약 배너 */
+    .season-banner {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    .banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .banner-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #111;
+    }
+    .api-status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background-color: #15803d;
+      color: #FFF;
+    }
+    .year-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .year-btn {
+      background-color: #ECECEC;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .year-btn:hover { background-color: #FFF; }
+    .year-btn.active {
+      background-color: var(--team-primary);
+      color: #FFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .season-summary-box {
+      background-color: #ECECEC;
+      border-left: 4px solid var(--team-primary);
+      padding: 14px 18px;
+      border-radius: 0 4px 4px 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #222;
+      word-break: keep-all;
+    }
+
+    /* 2. 컨스트럭터 & 드라이버 순위 변화 패널 (2열 배치) */
+    .standings-history-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: 0.4px;
+    }
+    .panel-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    /* 순위 변화 스크롤 리스트 */
+    .history-scroll {
+      height: 440px;
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-scroll::-webkit-scrollbar { width: 7px; }
+    .history-scroll::-webkit-scrollbar-thumb { background-color: #BDBDBD; border-radius: 9999px; }
+
+    .rank-row {
+      background-color: #ECECEC;
+      padding: 12px 16px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s;
+    }
+    .rank-row:hover { background-color: #FFFFFF; }
+
+    .rr-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .rr-pos {
+      width: 24px;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .rr-stripe {
+      width: 4px;
+      height: 24px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .rr-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .rr-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rr-sub {
+      font-size: 11.5px;
+      color: #666;
+    }
+
+    .rr-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .rr-pts {
+      font-size: 14px;
+      font-weight: 800;
+      color: #111;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 전년 대비 순위 변동 배지 */
+    .diff-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 4px;
+      min-width: 52px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .diff-up { background-color: rgba(22, 163, 74, 0.15); color: #15803d; }
+    .diff-down { background-color: rgba(232, 0, 45, 0.12); color: #E8002D; }
+    .diff-same { background-color: rgba(0, 0, 0, 0.07); color: #666; }
+    .diff-new { background-color: #111; color: #FFF; }
+
+    /* 3. 순위 추이 시각화 차트 패널 */
+    .chart-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 24px 28px;
+    }
+    .chart-container {
+      background-color: #ECECEC;
+      border-radius: 6px;
+      padding: 20px;
+      margin-top: 14px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #222;
+    }
+    .legend-line {
+      width: 16px;
+      height: 4px;
+      border-radius: 2px;
+    }
+    svg.trend-svg {
+      width: 100%;
+      height: 220px;
+      display: block;
+      overflow: visible;
+    }
+
+    /* 4. 팀 로스터 변화 패널 */
+    .roster-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 24px 28px;
+    }
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .roster-card {
+      background-color: #ECECEC;
+      border-radius: 6px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 4px solid #111;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+    .roster-card:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-2px);
+    }
+    .rc-team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rc-team-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111;
+    }
+    .rc-change-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background-color: #D9D9D9;
+      color: #333;
+    }
+    .rc-change-tag.changed {
+      background-color: var(--team-primary);
+      color: #FFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    .rc-drivers {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rc-driver-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #111;
+      background-color: rgba(255, 255, 255, 0.7);
+      padding: 7px 10px;
+      border-radius: 4px;
+    }
+    .tag-in {
+      font-size: 10px;
+      font-weight: 800;
+      background-color: #15803d;
+      color: #FFF;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .tag-rookie {
+      font-size: 10px;
+      font-weight: 800;
+      background-color: #2563eb;
+      color: #FFF;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .tag-stay {
+      font-size: 10px;
+      font-weight: 700;
+      color: #666;
+    }
+    .rc-note {
+      font-size: 12px;
+      color: #444;
+      line-height: 1.45;
+      border-top: 1px solid #DCDCDC;
+      padding-top: 8px;
+      word-break: keep-all;
+    }
+
+    @media (max-width: 900px) {
+      .standings-history-grid { grid-template-columns: 1fr; }
+      .roster-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 공통 헤더 (common.js에서 자동 렌더링 및 모든 페이지 이동 연결) -->
+  <header></header>
+
+  <main>
+    <!-- 1. 연도 선택 및 시즌 히스토리 요약 -->
+    <section class="season-banner">
+      <div class="banner-top">
+        <div class="banner-title-wrap">
+          <h1 class="banner-title" id="season-title">2026 FORMULA 1 SEASON HISTORY</h1>
+          <span class="api-status-badge" id="api-status-badge">LIVE API CONNECTED</span>
+        </div>
+        <div class="year-selector" id="year-selector">
+          <button type="button" class="year-btn active" onclick="selectSeason('2026', this)">2026</button>
+          <button type="button" class="year-btn" onclick="selectSeason('2025', this)">2025</button>
+          <button type="button" class="year-btn" onclick="selectSeason('2024', this)">2024</button>
+          <button type="button" class="year-btn" onclick="selectSeason('2023', this)">2023</button>
+          <button type="button" class="year-btn" onclick="selectSeason('2022', this)">2022</button>
+          <button type="button" class="year-btn" onclick="selectSeason('2021', this)">2021</button>
+        </div>
+      </div>
+      <div class="season-summary-box" id="season-summary">
+        시즌 데이터를 불러오는 중...
+      </div>
+    </section>
+
+    <div class="history-content-wrap" id="history-content-wrap">
+      <!-- 2. 컨스트럭터 & 드라이버 순위 변화 비교 -->
+      <section class="standings-history-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">CONSTRUCTOR STANDINGS CHANGE</span>
+            <span class="panel-sub">전년 최종 순위 대비 변동</span>
+          </div>
+          <div class="history-scroll" id="constructor-history-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">DRIVER STANDINGS CHANGE</span>
+            <span class="panel-sub">전년 최종 순위 대비 변동</span>
+          </div>
+          <div class="history-scroll" id="driver-history-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. 상위 팀 시즌 포인트 & 순위 흐름 그래프 -->
+      <section class="chart-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="chart-title">TOP TEAMS SEASON POINTS PROGRESSION (분기별 누적 포인트 추이)</span>
+          <span class="panel-sub">R1 → R6 → R12 → R18 → CURRENT/FINAL</span>
+        </div>
+        <div class="chart-container">
+          <div class="chart-legend" id="chart-legend"></div>
+          <svg class="trend-svg" id="trend-svg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+        </div>
+      </section>
+
+      <!-- 4. 연도별 팀 로스터 변화 -->
+      <section class="roster-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="roster-title">2026 TEAM ROSTER & LINEUP CHANGES (팀별 드라이버 로스터 변화)</span>
+          <span class="panel-sub">IN: 팀 이적 · ROOKIE: F1 데뷔 · 유지: 잔류</span>
+        </div>
+        <div class="roster-grid" id="roster-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // 공통 상단 네비게이션 및 선호 팀 테마 초기화
+    renderGlobalHeader('history');
+
+    const TEAM_COLOR_MAP = {
+      mercedes: '#00A19B',
+      red_bull: '#3671C6',
+      ferrari: '#E8002D',
+      mclaren: '#FF8000',
+      aston_martin: '#229971',
+      alpine: '#FF87BC',
+      williams: '#00A0DE',
+      rb: '#6692FF',
+      sauber: '#52E252',
+      audi: '#F50537',
+      cadillac: '#C5A059',
+      haas: '#B6BABD'
+    };
+
+    const TEAM_NAME_KO = {
+      mercedes: '메르세데스-AMG',
+      red_bull: '레드불 레이싱',
+      ferrari: '스쿠데리아 페라리',
+      mclaren: '맥라렌',
+      aston_martin: '애스턴 마틴',
+      alpine: '알핀 F1 팀',
+      williams: '윌리엄스 레이싱',
+      rb: '레이싱 불스',
+      sauber: '자우버',
+      audi: '아우디 F1 팀',
+      cadillac: '캐딜락 F1 팀',
+      haas: '하스 F1 팀'
+    };
+
+    const DRIVER_NAME_KO = {
+      antonelli: '안드레아 키미 안토넬리',
+      max_verstappen: '막스 베르스타펜',
+      hamilton: '루이스 해밀턴',
+      russell: '조지 러셀',
+      norris: '랜도 노리스',
+      leclerc: '샤를 르클레르',
+      piastri: '오스카 피아스트리',
+      hadjar: '아이작 하자르',
+      lawson: '리암 로슨',
+      gasly: '피에르 가슬리',
+      lindblad: '아비드 린드블라드',
+      colapinto: '프랑코 콜라핀토',
+      bearman: '올리버 베어먼',
+      bortoleto: '가브리엘 보르톨레토',
+      hulkenberg: '니코 휠켄베르크',
+      sainz: '카를로스 사인츠',
+      ocon: '에스테반 오콘',
+      alonso: '페르난도 알론소',
+      albon: '알렉산더 알본',
+      tsunoda: '츠노다 유키',
+      hirakawa: '히라카와 료',
+      stroll: '랜스 스트롤',
+      bottas: '발테리 보타스',
+      perez: '세르히오 페레즈',
+      camara: '라파엘 카마라'
+    };
+
+    const PREV_POS_2025_TEAM = {
+      mclaren: 1, mercedes: 2, ferrari: 3, red_bull: 4,
+      aston_martin: 5, williams: 6, haas: 7, rb: 8,
+      alpine: 9, audi: 10, sauber: 10, cadillac: null
+    };
+
+    const PREV_POS_2025_DRIVER = {
+      norris: 1, max_verstappen: 2, piastri: 3, russell: 4,
+      leclerc: 5, hamilton: 6, antonelli: 7, alonso: 8,
+      sainz: 9, tsunoda: 10, albon: 11, hadjar: 12,
+      hulkenberg: 13, lawson: 14, ocon: 15, bearman: 16,
+      gasly: 17, stroll: 18, bortoleto: 19, colapinto: 20,
+      bottas: 21, perez: 22, lindblad: null, hirakawa: null, camara: null
+    };
+
+    const HISTORY_DATA = {
+      '2026': {
+        summary: '2026 시즌은 신규 파워유닛 규정과 함께 안드레아 키미 안토넬리(메르세데스)가 시즌 9승을 거두며 생애 첫 월드 챔피언십을 조기 확정했고, 메르세데스가 2021년 이후 5년 만에 컨스트럭터 챔피언에 복귀했습니다. 아우디 F1과 캐딜락 F1이 합류해 11개 팀 체제로 치러졌습니다.',
+        constructors: [
+          { pos: 1, prevPos: 2, name: '메르세데스-AMG', color: '#00A19B', pts: '666pt' },
+          { pos: 2, prevPos: 3, name: '스쿠데리아 페라리', color: '#E8002D', pts: '517pt' },
+          { pos: 3, prevPos: 4, name: '레드불 레이싱', color: '#3671C6', pts: '440pt' },
+          { pos: 4, prevPos: 1, name: '맥라렌', color: '#FF8000', pts: '431pt' },
+          { pos: 5, prevPos: 8, name: '레이싱 불스', color: '#6692FF', pts: '114pt' },
+          { pos: 6, prevPos: 9, name: '알핀 F1 팀', color: '#FF87BC', pts: '87pt' },
+          { pos: 7, prevPos: 7, name: '하스 F1 팀', color: '#B6BABD', pts: '31pt' },
+          { pos: 8, prevPos: 10, name: '아우디 F1 팀', color: '#F50537', pts: '28pt' },
+          { pos: 9, prevPos: 6, name: '윌리엄스 레이싱', color: '#00A0DE', pts: '16pt' },
+          { pos: 10, prevPos: 5, name: '애스턴 마틴', color: '#229971', pts: '7pt' },
+          { pos: 11, prevPos: null, name: '캐딜락 F1 팀', color: '#C5A059', pts: '0pt' }
+        ],
+        drivers: [
+          { pos: 1, prevPos: 7, name: '안드레아 키미 안토넬리', team: '메르세데스-AMG', color: '#00A19B', pts: '402pt' },
+          { pos: 2, prevPos: 2, name: '막스 베르스타펜', team: '레드불 레이싱', color: '#3671C6', pts: '304pt' },
+          { pos: 3, prevPos: 6, name: '루이스 해밀턴', team: '스쿠데리아 페라리', color: '#E8002D', pts: '267pt' },
+          { pos: 4, prevPos: 4, name: '조지 러셀', team: '메르세데스-AMG', color: '#00A19B', pts: '264pt' },
+          { pos: 5, prevPos: 1, name: '랜도 노리스', team: '맥라렌', color: '#FF8000', pts: '264pt' },
+          { pos: 6, prevPos: 5, name: '샤를 르클레르', team: '스쿠데리아 페라리', color: '#E8002D', pts: '250pt' },
+          { pos: 7, prevPos: 3, name: '오스카 피아스트리', team: '맥라렌', color: '#FF8000', pts: '167pt' },
+          { pos: 8, prevPos: 12, name: '아이작 하자르', team: '레드불 레이싱', color: '#3671C6', pts: '122pt' },
+          { pos: 9, prevPos: 14, name: '리암 로슨', team: '레이싱 불스', color: '#6692FF', pts: '89pt' },
+          { pos: 10, prevPos: 17, name: '피에르 가슬리', team: '알핀 F1 팀', color: '#FF87BC', pts: '52pt' },
+          { pos: 11, prevPos: null, name: '아비드 린드블라드', team: '레이싱 불스', color: '#6692FF', pts: '38pt' },
+          { pos: 12, prevPos: 20, name: '프랑코 콜라핀토', team: '알핀 F1 팀', color: '#FF87BC', pts: '35pt' },
+          { pos: 13, prevPos: 16, name: '올리버 베어먼', team: '하스 F1 팀', color: '#B6BABD', pts: '23pt' },
+          { pos: 14, prevPos: 19, name: '가브리엘 보르톨레토', team: '아우디 F1 팀', color: '#F50537', pts: '14pt' },
+          { pos: 15, prevPos: 13, name: '니코 휠켄베르크', team: '아우디 F1 팀', color: '#F50537', pts: '14pt' },
+          { pos: 16, prevPos: 9, name: '카를로스 사인츠', team: '윌리엄스 레이싱', color: '#00A0DE', pts: '11pt' },
+          { pos: 17, prevPos: 15, name: '에스테반 오콘', team: '하스 F1 팀', color: '#B6BABD', pts: '7pt' },
+          { pos: 18, prevPos: 8, name: '페르난도 알론소', team: '애스턴 마틴', color: '#229971', pts: '7pt' },
+          { pos: 19, prevPos: 11, name: '알렉산더 알본', team: '윌리엄스 레이싱', color: '#00A0DE', pts: '5pt' },
+          { pos: 20, prevPos: 10, name: '츠노다 유키', team: '레이싱 불스', color: '#6692FF', pts: '1pt' },
+          { pos: 21, prevPos: null, name: '히라카와 료', team: '하스 F1 팀', color: '#B6BABD', pts: '1pt' },
+          { pos: 22, prevPos: 18, name: '랜스 스트롤', team: '애스턴 마틴', color: '#229971', pts: '0pt' },
+          { pos: 23, prevPos: 21, name: '발테리 보타스', team: '캐딜락 F1 팀', color: '#C5A059', pts: '0pt' },
+          { pos: 24, prevPos: 22, name: '세르히오 페레즈', team: '캐딜락 F1 팀', color: '#C5A059', pts: '0pt' }
+        ],
+        progression: [
+          { name: '메르세데스', color: '#00A19B', points: [43, 244, 439, 608, 666] },
+          { name: '페라리', color: '#E8002D', points: [27, 165, 315, 474, 517] },
+          { name: '레드불', color: '#3671C6', points: [8, 72, 200, 355, 440] },
+          { name: '맥라렌', color: '#FF8000', points: [10, 118, 267, 355, 431] }
+        ],
+        rosters: [
+          {
+            team: '메르세데스-AMG',
+            color: '#00A19B',
+            changed: false,
+            badge: '라인업 유지',
+            d1: { name: '안드레아 키미 안토넬리', status: '유지' },
+            d2: { name: '조지 러셀', status: '유지' },
+            note: '2년 차 안토넬리가 9승을 올리며 월드 챔피언 등극, 메르세데스 컨스트럭터 1위 견인.'
+          },
+          {
+            team: '스쿠데리아 페라리',
+            color: '#E8002D',
+            changed: false,
+            badge: '라인업 유지',
+            d1: { name: '루이스 해밀턴', status: '유지' },
+            d2: { name: '샤를 르클레르', status: '유지' },
+            note: '해밀턴-르클레르 듀오가 나란히 승리를 거두며 컨스트럭터 2위 달성.'
+          },
+          {
+            team: '레드불 레이싱',
+            color: '#3671C6',
+            changed: true,
+            badge: '로스터 개편',
+            d1: { name: '막스 베르스타펜', status: '유지' },
+            d2: { name: '아이작 하자르', status: 'IN' },
+            note: '아이작 하자르 1군 승격. 시즌 중(Rd.12~14) 리암 로슨과 츠노다 유키의 교차 출전 발생.'
+          },
+          {
+            team: '맥라렌 F1 팀',
+            color: '#FF8000',
+            changed: false,
+            badge: '라인업 유지',
+            d1: { name: '랜도 노리스', status: '유지' },
+            d2: { name: '오스카 피아스트리', status: '유지' },
+            note: '노리스가 3승을 기록하며 분전했으나 신규 규정 적응 속에 컨스트럭터 4위 기록.'
+          },
+          {
+            team: '레이싱 불스',
+            color: '#6692FF',
+            changed: true,
+            badge: '로스터 개편',
+            d1: { name: '리암 로슨', status: 'IN' },
+            d2: { name: '아비드 린드블라드', status: 'ROOKIE' },
+            note: '리암 로슨과 루키 린드블라드 체제로 114포인트를 수확하며 중위권 최강자 등극.'
+          },
+          {
+            team: 'BWT 알핀 F1 팀',
+            color: '#FF87BC',
+            changed: true,
+            badge: '로스터 개편',
+            d1: { name: '피에르 가슬리', status: '유지' },
+            d2: { name: '프랑코 콜라핀토', status: 'IN' },
+            note: '메르세데스 파워유닛 전환과 함께 콜라핀토가 정규 시트로 합류해 35점 획득.'
+          },
+          {
+            team: '머니그램 하스 F1 팀',
+            color: '#B6BABD',
+            changed: true,
+            badge: '부분 교체',
+            d1: { name: '올리버 베어먼', status: '유지' },
+            d2: { name: '에스테반 오콘 · 히라카와 · 카마라', status: 'IN' },
+            note: '오콘-베어먼 체제에 더해 후반부 히라카와 료(Rd.19)와 라파엘 카마라(Rd.20~)가 출전.'
+          },
+          {
+            team: '아우디 F1 팀',
+            color: '#F50537',
+            changed: true,
+            badge: '워크스 출범',
+            d1: { name: '가브리엘 보르톨레토', status: '유지' },
+            d2: { name: '니코 휠켄베르크', status: '유지' },
+            note: '자우버에서 아우디 F1 워크스 팀으로 공식 출범, 보르톨레토와 휠켄베르크가 각 14점 기록.'
+          },
+          {
+            team: '윌리엄스 레이싱',
+            color: '#00A0DE',
+            changed: false,
+            badge: '라인업 유지',
+            d1: { name: '카를로스 사인츠', status: '유지' },
+            d2: { name: '알렉산더 알본', status: '유지' },
+            note: '사인츠-알본 듀오 유지 속에 시즌 16포인트를 기록하며 컨스트럭터 9위.'
+          },
+          {
+            team: '애스턴 마틴 아람코',
+            color: '#229971',
+            changed: false,
+            badge: '라인업 유지',
+            d1: { name: '페르난도 알론소', status: '유지' },
+            d2: { name: '랜스 스트롤', status: '유지' },
+            note: '혼다 파워유닛 파트너십 전환 첫해, 알론소가 7포인트를 기록하며 적응기 소화.'
+          },
+          {
+            team: '캐딜락 F1 팀',
+            color: '#C5A059',
+            changed: true,
+            badge: '신규 팀 창단',
+            d1: { name: '발테리 보타스', status: 'IN' },
+            d2: { name: '세르히오 페레즈', status: 'IN' },
+            note: '11번째 신규 팀으로 그리드 합류. 베테랑 보타스와 페레즈 듀오로 첫 시즌 완주.'
+          }
+        ]
+      },
+
+      '2025': {
+        summary: '2025 시즌은 루이스 해밀턴의 페라리 전격 이적과 안토넬리, 베어먼, 보르톨레토, 하자르 등 대거 루키들의 F1 입성으로 세대교체가 이루어진 해입니다. 맥라렌이 컨스트럭터 2연패와 랜도 노리스의 첫 드라이버 타이틀을 동시에 거머쥐었습니다.',
+        constructors: [
+          { pos: 1, prevPos: 1, name: '맥라렌', color: '#FF8000', pts: '712pt' },
+          { pos: 2, prevPos: 4, name: '메르세데스-AMG', color: '#00A19B', pts: '584pt' },
+          { pos: 3, prevPos: 2, name: '스쿠데리아 페라리', color: '#E8002D', pts: '576pt' },
+          { pos: 4, prevPos: 3, name: '레드불 레이싱', color: '#3671C6', pts: '545pt' },
+          { pos: 5, prevPos: 5, name: '애스턴 마틴', color: '#229971', pts: '142pt' },
+          { pos: 6, prevPos: 9, name: '윌리엄스 레이싱', color: '#00A0DE', pts: '118pt' },
+          { pos: 7, prevPos: 7, name: '하스 F1 팀', color: '#B6BABD', pts: '86pt' },
+          { pos: 8, prevPos: 8, name: '레이싱 불스', color: '#6692FF', pts: '74pt' },
+          { pos: 9, prevPos: 6, name: '알핀 F1 팀', color: '#FF87BC', pts: '65pt' },
+          { pos: 10, prevPos: 10, name: '킥 자우버', color: '#52E252', pts: '24pt' }
+        ],
+        drivers: [
+          { pos: 1, prevPos: 2, name: '랜도 노리스', team: '맥라렌', color: '#FF8000', pts: '382pt' },
+          { pos: 2, prevPos: 1, name: '막스 베르스타펜', team: '레드불 레이싱', color: '#3671C6', pts: '368pt' },
+          { pos: 3, prevPos: 4, name: '오스카 피아스트리', team: '맥라렌', color: '#FF8000', pts: '330pt' },
+          { pos: 4, prevPos: 6, name: '조지 러셀', team: '메르세데스-AMG', color: '#00A19B', pts: '312pt' },
+          { pos: 5, prevPos: 3, name: '샤를 르클레르', team: '스쿠데리아 페라리', color: '#E8002D', pts: '298pt' },
+          { pos: 6, prevPos: 7, name: '루이스 해밀턴', team: '스쿠데리아 페라리', color: '#E8002D', pts: '278pt' },
+          { pos: 7, prevPos: null, name: '안드레아 키미 안토넬리', team: '메르세데스-AMG', color: '#00A19B', pts: '272pt' },
+          { pos: 8, prevPos: 9, name: '페르난도 알론소', team: '애스턴 마틴', color: '#229971', pts: '104pt' },
+          { pos: 9, prevPos: 5, name: '카를로스 사인츠', team: '윌리엄스 레이싱', color: '#00A0DE', pts: '76pt' },
+          { pos: 10, prevPos: 12, name: '츠노다 유키', team: '레이싱 불스', color: '#6692FF', pts: '46pt' }
+        ],
+        progression: [
+          { name: '맥라렌', color: '#FF8000', points: [43, 185, 370, 540, 712] },
+          { name: '메르세데스', color: '#00A19B', points: [27, 145, 295, 440, 584] },
+          { name: '페라리', color: '#E8002D', points: [35, 150, 290, 435, 576] },
+          { name: '레드불', color: '#3671C6', points: [36, 160, 305, 425, 545] }
+        ],
+        rosters: [
+          {
+            team: '스쿠데리아 페라리',
+            color: '#E8002D',
+            changed: true,
+            badge: '세기의 이적',
+            d1: { name: '샤를 르클레르', status: '유지' },
+            d2: { name: '루이스 해밀턴', status: 'IN' },
+            note: '루이스 해밀턴이 12년간 몸담은 메르세데스를 떠나 페라리로 전격 합류.'
+          },
+          {
+            team: '메르세데스-AMG',
+            color: '#00A19B',
+            changed: true,
+            badge: '루키 발탁',
+            d1: { name: '조지 러셀', status: '유지' },
+            d2: { name: '안드레아 키미 안토넬리', status: 'ROOKIE' },
+            note: '해밀턴의 후임으로 18세 신예 안토넬리를 전격 발탁.'
+          },
+          {
+            team: '윌리엄스 레이싱',
+            color: '#00A0DE',
+            changed: true,
+            badge: '에이스 영입',
+            d1: { name: '카를로스 사인츠', status: 'IN' },
+            d2: { name: '알렉산더 알본', status: '유지' },
+            note: '페라리에서 이적한 카를로스 사인츠를 영입하며 중위권 강자로 부상.'
+          },
+          {
+            team: '하스 F1 팀',
+            color: '#B6BABD',
+            changed: true,
+            badge: '전면 교체',
+            d1: { name: '에스테반 오콘', status: 'IN' },
+            d2: { name: '올리버 베어먼', status: 'ROOKIE' },
+            note: '마그누센·휠켄베르크가 떠나고 알핀 출신 오콘과 루키 베어먼으로 라인업 전면 교체.'
+          },
+          {
+            team: '킥 자우버',
+            color: '#52E252',
+            changed: true,
+            badge: '전면 교체',
+            d1: { name: '니코 휠켄베르크', status: 'IN' },
+            d2: { name: '가브리엘 보르톨레토', status: 'ROOKIE' },
+            note: '보타스·저우관위가 떠나고 아우디 프로젝트의 선발대로 휠켄베르크와 보르톨레토 합류.'
+          },
+          {
+            team: '레드불 레이싱',
+            color: '#3671C6',
+            changed: true,
+            badge: '세컨드 교체',
+            d1: { name: '막스 베르스타펜', status: '유지' },
+            d2: { name: '리암 로슨', status: 'IN' },
+            note: '세르히오 페레즈가 팀을 떠나고 리암 로슨이 레드불 2nd 시트 차지.'
+          }
+        ]
+      },
+
+      '2024': {
+        summary: '2024 시즌은 시즌 초반 레드불의 독주에서 중반 이후 맥라렌과 페라리의 대추격전이 펼쳐지며 1998년 이후 26년 만에 맥라렌이 컨스트럭터 챔피언십을 탈환했습니다. 드라이버 부문에서는 막스 베르스타펜이 4년 연속 월드 챔피언에 올랐습니다.',
+        constructors: [
+          { pos: 1, prevPos: 4, name: '맥라렌', color: '#FF8000', pts: '666pt' },
+          { pos: 2, prevPos: 3, name: '스쿠데리아 페라리', color: '#E8002D', pts: '652pt' },
+          { pos: 3, prevPos: 1, name: '레드불 레이싱', color: '#3671C6', pts: '589pt' },
+          { pos: 4, prevPos: 2, name: '메르세데스-AMG', color: '#00A19B', pts: '468pt' },
+          { pos: 5, prevPos: 5, name: '애스턴 마틴', color: '#229971', pts: '94pt' },
+          { pos: 6, prevPos: 6, name: '알핀 F1 팀', color: '#FF87BC', pts: '65pt' },
+          { pos: 7, prevPos: 10, name: '하스 F1 팀', color: '#B6BABD', pts: '58pt' },
+          { pos: 8, prevPos: 8, name: 'RB (레이싱 불스)', color: '#6692FF', pts: '46pt' },
+          { pos: 9, prevPos: 7, name: '윌리엄스 레이싱', color: '#00A0DE', pts: '17pt' },
+          { pos: 10, prevPos: 9, name: '킥 자우버', color: '#52E252', pts: '4pt' }
+        ],
+        drivers: [
+          { pos: 1, prevPos: 1, name: '막스 베르스타펜', team: '레드불 레이싱', color: '#3671C6', pts: '437pt' },
+          { pos: 2, prevPos: 6, name: '랜도 노리스', team: '맥라렌', color: '#FF8000', pts: '374pt' },
+          { pos: 3, prevPos: 5, name: '샤를 르클레르', team: '스쿠데리아 페라리', color: '#E8002D', pts: '356pt' },
+          { pos: 4, prevPos: 9, name: '오스카 피아스트리', team: '맥라렌', color: '#FF8000', pts: '292pt' },
+          { pos: 5, prevPos: 7, name: '카를로스 사인츠', team: '스쿠데리아 페라리', color: '#E8002D', pts: '290pt' },
+          { pos: 6, prevPos: 8, name: '조지 러셀', team: '메르세데스-AMG', color: '#00A19B', pts: '245pt' },
+          { pos: 7, prevPos: 3, name: '루이스 해밀턴', team: '메르세데스-AMG', color: '#00A19B', pts: '223pt' },
+          { pos: 8, prevPos: 2, name: '세르히오 페레즈', team: '레드불 레이싱', color: '#3671C6', pts: '152pt' },
+          { pos: 9, prevPos: 4, name: '페르난도 알론소', team: '애스턴 마틴', color: '#229971', pts: '70pt' },
+          { pos: 10, prevPos: 11, name: '피에르 가슬리', team: '알핀 F1 팀', color: '#FF87BC', pts: '42pt' }
+        ],
+        progression: [
+          { name: '맥라렌', color: '#FF8000', points: [28, 124, 295, 516, 666] },
+          { name: '페라리', color: '#E8002D', points: [49, 187, 302, 441, 652] },
+          { name: '레드불', color: '#3671C6', points: [87, 239, 373, 475, 589] },
+          { name: '메르세데스', color: '#00A19B', points: [26, 64, 221, 329, 468] }
+        ],
+        rosters: [
+          {
+            team: '전 팀 개막 라인업 유지',
+            color: '#111',
+            changed: false,
+            badge: '사상 최초 동결',
+            d1: { name: '2023 최종전 20명 전원', status: '유지' },
+            d2: { name: '개막전 동일 라인업 출전', status: '유지' },
+            note: 'F1 역사상 처음으로 전 시즌 최종전과 다음 시즌 개막전의 10개 팀 20명 드라이버 로스터가 100% 동일하게 유지됨.'
+          },
+          {
+            team: '윌리엄스 (시즌 중 교체)',
+            color: '#00A0DE',
+            changed: true,
+            badge: '시즌 중 교체',
+            d1: { name: '알렉산더 알본', status: '유지' },
+            d2: { name: '프랑코 콜라핀토', status: 'ROOKIE' },
+            note: '이탈리아 GP부터 로건 사전트를 대신해 프랑코 콜라핀토가 투입되며 데뷔전부터 포인트 획득.'
+          },
+          {
+            team: 'RB (시즌 중 교체)',
+            color: '#6692FF',
+            changed: true,
+            badge: '시즌 중 교체',
+            d1: { name: '츠노다 유키', status: '유지' },
+            d2: { name: '리암 로슨', status: 'IN' },
+            note: '미국 GP부터 다니엘 리카르도를 대신해 리암 로슨이 잔여 시즌 시트를 이어받음.'
+          }
+        ]
+      },
+
+      '2023': {
+        summary: '2023 시즌은 레드불 레이싱이 총 22경기 중 21승을 쓸어 담으며 단일 시즌 최고 승률(95.45%)이라는 대기록을 세웠습니다. 애스턴 마틴은 페르난도 알론소 영입과 함께 전년 7위에서 5위로 도약하며 시즌 초반 돌풍을 일으켰습니다.',
+        constructors: [
+          { pos: 1, prevPos: 1, name: '레드불 레이싱', color: '#3671C6', pts: '860pt' },
+          { pos: 2, prevPos: 3, name: '메르세데스-AMG', color: '#00A19B', pts: '409pt' },
+          { pos: 3, prevPos: 2, name: '스쿠데리아 페라리', color: '#E8002D', pts: '406pt' },
+          { pos: 4, prevPos: 5, name: '맥라렌', color: '#FF8000', pts: '302pt' },
+          { pos: 5, prevPos: 7, name: '애스턴 마틴', color: '#229971', pts: '280pt' },
+          { pos: 6, prevPos: 4, name: '알핀 F1 팀', color: '#FF87BC', pts: '120pt' },
+          { pos: 7, prevPos: 10, name: '윌리엄스 레이싱', color: '#00A0DE', pts: '28pt' },
+          { pos: 8, prevPos: 9, name: '알파타우리', color: '#6692FF', pts: '25pt' },
+          { pos: 9, prevPos: 6, name: '알파 로메오', color: '#C92D4B', pts: '16pt' },
+          { pos: 10, prevPos: 8, name: '하스 F1 팀', color: '#B6BABD', pts: '12pt' }
+        ],
+        drivers: [
+          { pos: 1, prevPos: 1, name: '막스 베르스타펜', team: '레드불 레이싱', color: '#3671C6', pts: '575pt' },
+          { pos: 2, prevPos: 3, name: '세르히오 페레즈', team: '레드불 레이싱', color: '#3671C6', pts: '285pt' },
+          { pos: 3, prevPos: 6, name: '루이스 해밀턴', team: '메르세데스-AMG', color: '#00A19B', pts: '234pt' },
+          { pos: 4, prevPos: 9, name: '페르난도 알론소', team: '애스턴 마틴', color: '#229971', pts: '206pt' },
+          { pos: 5, prevPos: 2, name: '샤를 르클레르', team: '스쿠데리아 페라리', color: '#E8002D', pts: '206pt' },
+          { pos: 6, prevPos: 7, name: '랜도 노리스', team: '맥라렌', color: '#FF8000', pts: '205pt' },
+          { pos: 7, prevPos: 5, name: '카를로스 사인츠', team: '스쿠데리아 페라리', color: '#E8002D', pts: '200pt' },
+          { pos: 8, prevPos: 4, name: '조지 러셀', team: '메르세데스-AMG', color: '#00A19B', pts: '175pt' },
+          { pos: 9, prevPos: null, name: '오스카 피아스트리', team: '맥라렌', color: '#FF8000', pts: '97pt' },
+          { pos: 10, prevPos: 15, name: '랜스 스트롤', team: '애스턴 마틴', color: '#229971', pts: '74pt' }
+        ],
+        progression: [
+          { name: '레드불', color: '#3671C6', points: [87, 249, 503, 731, 860] },
+          { name: '메르세데스', color: '#00A19B', points: [38, 119, 247, 371, 409] },
+          { name: '페라리', color: '#E8002D', points: [26, 90, 191, 349, 406] },
+          { name: '맥라렌', color: '#FF8000', points: [0, 17, 103, 256, 302] }
+        ],
+        rosters: [
+          {
+            team: '애스턴 마틴',
+            color: '#229971',
+            changed: true,
+            badge: '챔피언 영입',
+            d1: { name: '페르난도 알론소', status: 'IN' },
+            d2: { name: '랜스 스트롤', status: '유지' },
+            note: '은퇴한 세바스티안 베텔의 후임으로 알핀에서 페르난도 알론소를 영입.'
+          },
+          {
+            team: '맥라렌 F1 팀',
+            color: '#FF8000',
+            changed: true,
+            badge: '루키 영입',
+            d1: { name: '랜도 노리스', status: '유지' },
+            d2: { name: '오스카 피아스트리', status: 'ROOKIE' },
+            note: '다니엘 리카르도와 계약 해지 후 F2 챔피언 오스카 피아스트리 데뷔.'
+          },
+          {
+            team: 'BWT 알핀 F1 팀',
+            color: '#FF87BC',
+            changed: true,
+            badge: '프랑스 듀오',
+            d1: { name: '에스테반 오콘', status: '유지' },
+            d2: { name: '피에르 가슬리', status: 'IN' },
+            note: '알파타우리에서 피에르 가슬리를 영입하며 전원 프랑스 드라이버 라인업 완성.'
+          }
+        ]
+      },
+
+      '2022': {
+        summary: '2022 시즌은 그라운드 이펙트 공기역학 규정이 새롭게 도입된 원년입니다. 레드불이 9년 만에 컨스트럭터 왕좌를 되찾았고, 페라리는 시즌 초반 강력한 퍼포먼스로 전년 3위에서 2위로 복귀했습니다.',
+        constructors: [
+          { pos: 1, prevPos: 2, name: '레드불 레이싱', color: '#3671C6', pts: '759pt' },
+          { pos: 2, prevPos: 3, name: '스쿠데리아 페라리', color: '#E8002D', pts: '554pt' },
+          { pos: 3, prevPos: 1, name: '메르세데스-AMG', color: '#00A19B', pts: '515pt' },
+          { pos: 4, prevPos: 5, name: '알핀 F1 팀', color: '#FF87BC', pts: '173pt' },
+          { pos: 5, prevPos: 4, name: '맥라렌', color: '#FF8000', pts: '159pt' },
+          { pos: 6, prevPos: 9, name: '알파 로메오', color: '#C92D4B', pts: '55pt' },
+          { pos: 7, prevPos: 7, name: '애스턴 마틴', color: '#229971', pts: '55pt' },
+          { pos: 8, prevPos: 10, name: '하스 F1 팀', color: '#B6BABD', pts: '37pt' },
+          { pos: 9, prevPos: 6, name: '알파타우리', color: '#6692FF', pts: '35pt' },
+          { pos: 10, prevPos: 8, name: '윌리엄스 레이싱', color: '#00A0DE', pts: '8pt' }
+        ],
+        drivers: [
+          { pos: 1, prevPos: 1, name: '막스 베르스타펜', team: '레드불 레이싱', color: '#3671C6', pts: '454pt' },
+          { pos: 2, prevPos: 7, name: '샤를 르클레르', team: '스쿠데리아 페라리', color: '#E8002D', pts: '308pt' },
+          { pos: 3, prevPos: 4, name: '세르히오 페레즈', team: '레드불 레이싱', color: '#3671C6', pts: '305pt' },
+          { pos: 4, prevPos: 15, name: '조지 러셀', team: '메르세데스-AMG', color: '#00A19B', pts: '275pt' },
+          { pos: 5, prevPos: 5, name: '카를로스 사인츠', team: '스쿠데리아 페라리', color: '#E8002D', pts: '246pt' },
+          { pos: 6, prevPos: 2, name: '루이스 해밀턴', team: '메르세데스-AMG', color: '#00A19B', pts: '240pt' },
+          { pos: 7, prevPos: 6, name: '랜도 노리스', team: '맥라렌', color: '#FF8000', pts: '122pt' },
+          { pos: 8, prevPos: 11, name: '에스테반 오콘', team: '알핀 F1 팀', color: '#FF87BC', pts: '92pt' },
+          { pos: 9, prevPos: 10, name: '페르난도 알론소', team: '알핀 F1 팀', color: '#FF87BC', pts: '81pt' },
+          { pos: 10, prevPos: 3, name: '발테리 보타스', team: '알파 로메오', color: '#C92D4B', pts: '49pt' }
+        ],
+        progression: [
+          { name: '레드불', color: '#3671C6', points: [0, 195, 396, 619, 759] },
+          { name: '페라리', color: '#E8002D', points: [44, 169, 314, 454, 554] },
+          { name: '메르세데스', color: '#00A19B', points: [27, 120, 270, 387, 515] },
+          { name: '알핀', color: '#FF87BC', points: [8, 34, 93, 143, 173] }
+        ],
+        rosters: [
+          {
+            team: '메르세데스-AMG',
+            color: '#00A19B',
+            changed: true,
+            badge: '세컨드 교체',
+            d1: { name: '루이스 해밀턴', status: '유지' },
+            d2: { name: '조지 러셀', status: 'IN' },
+            note: '발테리 보타스가 알파 로메오로 떠나고 윌리엄스 출신 조지 러셀 승격.'
+          },
+          {
+            team: '알파 로메오',
+            color: '#C92D4B',
+            changed: true,
+            badge: '전면 교체',
+            d1: { name: '발테리 보타스', status: 'IN' },
+            d2: { name: '저우관위', status: 'ROOKIE' },
+            note: '키미 라이코넨 은퇴 후 베테랑 보타스와 중국 최초 F1 드라이버 저우관위 영입.'
+          },
+          {
+            team: '윌리엄스 레이싱',
+            color: '#00A0DE',
+            changed: true,
+            badge: '에이스 교체',
+            d1: { name: '알렉산더 알본', status: 'IN' },
+            d2: { name: '니콜라스 라티피', status: '유지' },
+            note: '러셀의 후임으로 레드불 출신 알렉산더 알본이 1년 만에 그리드 복귀.'
+          }
+        ]
+      },
+
+      '2021': {
+        summary: '2021 시즌은 루이스 해밀턴과 막스 베르스타펜이 최종전 아부다비 마지막 랩까지 동점으로 맞붙은 F1 역사상 가장 치열한 명승부의 해입니다. 메르세데스는 컨스트럭터 8연패라는 대기록을 완성했습니다.',
+        constructors: [
+          { pos: 1, prevPos: 1, name: '메르세데스-AMG', color: '#00A19B', pts: '613.5pt' },
+          { pos: 2, prevPos: 2, name: '레드불 레이싱', color: '#3671C6', pts: '585.5pt' },
+          { pos: 3, prevPos: 6, name: '스쿠데리아 페라리', color: '#E8002D', pts: '323.5pt' },
+          { pos: 4, prevPos: 3, name: '맥라렌', color: '#FF8000', pts: '275pt' },
+          { pos: 5, prevPos: 5, name: '알핀 F1 팀', color: '#FF87BC', pts: '155pt' },
+          { pos: 6, prevPos: 7, name: '알파타우리', color: '#6692FF', pts: '142pt' },
+          { pos: 7, prevPos: 4, name: '애스턴 마틴', color: '#229971', pts: '77pt' },
+          { pos: 8, prevPos: 10, name: '윌리엄스 레이싱', color: '#00A0DE', pts: '23pt' },
+          { pos: 9, prevPos: 8, name: '알파 로메오', color: '#C92D4B', pts: '13pt' },
+          { pos: 10, prevPos: 9, name: '하스 F1 팀', color: '#B6BABD', pts: '0pt' }
+        ],
+        drivers: [
+          { pos: 1, prevPos: 3, name: '막스 베르스타펜', team: '레드불 레이싱', color: '#3671C6', pts: '395.5pt' },
+          { pos: 2, prevPos: 1, name: '루이스 해밀턴', team: '메르세데스-AMG', color: '#00A19B', pts: '387.5pt' },
+          { pos: 3, prevPos: 2, name: '발테리 보타스', team: '메르세데스-AMG', color: '#00A19B', pts: '226pt' },
+          { pos: 4, prevPos: 4, name: '세르히오 페레즈', team: '레드불 레이싱', color: '#3671C6', pts: '190pt' },
+          { pos: 5, prevPos: 6, name: '카를로스 사인츠', team: '스쿠데리아 페라리', color: '#E8002D', pts: '164.5pt' },
+          { pos: 6, prevPos: 9, name: '랜도 노리스', team: '맥라렌', color: '#FF8000', pts: '160pt' },
+          { pos: 7, prevPos: 8, name: '샤를 르클레르', team: '스쿠데리아 페라리', color: '#E8002D', pts: '159pt' },
+          { pos: 8, prevPos: 5, name: '다니엘 리카르도', team: '맥라렌', color: '#FF8000', pts: '115pt' },
+          { pos: 9, prevPos: 10, name: '피에르 가슬리', team: '알파타우리', color: '#6692FF', pts: '110pt' },
+          { pos: 10, prevPos: null, name: '페르난도 알론소', team: '알핀 F1 팀', color: '#FF87BC', pts: '81pt' }
+        ],
+        progression: [
+          { name: '메르세데스', color: '#00A19B', points: [41, 148, 303.5, 478.5, 613.5] },
+          { name: '레드불', color: '#3671C6', points: [18, 174, 291.5, 477.5, 585.5] },
+          { name: '페라리', color: '#E8002D', points: [12, 94, 163, 268.5, 323.5] },
+          { name: '맥라렌', color: '#FF8000', points: [18, 92, 163, 255, 275] }
+        ],
+        rosters: [
+          {
+            team: '스쿠데리아 페라리',
+            color: '#E8002D',
+            changed: true,
+            badge: '세컨드 교체',
+            d1: { name: '샤를 르클레르', status: '유지' },
+            d2: { name: '카를로스 사인츠', status: 'IN' },
+            note: '세바스티안 베텔을 대신해 맥라렌 출신 카를로스 사인츠 합류.'
+          },
+          {
+            team: '레드불 레이싱',
+            color: '#3671C6',
+            changed: true,
+            badge: '베테랑 영입',
+            d1: { name: '막스 베르스타펜', status: '유지' },
+            d2: { name: '세르히오 페레즈', status: 'IN' },
+            note: '알렉산더 알본을 대신해 외부 영입 카드인 세르히오 페레즈 기용.'
+          },
+          {
+            team: 'BWT 알핀 F1 팀',
+            color: '#FF87BC',
+            changed: true,
+            badge: '챔피언 복귀',
+            d1: { name: '페르난도 알론소', status: 'IN' },
+            d2: { name: '에스테반 오콘', status: '유지' },
+            note: '르노에서 알핀으로 리브랜딩하며 2회 챔피언 페르난도 알론소 2년 만에 F1 복귀.'
+          }
+        ]
+      }
+    };
+
+    function renderDiffBadge(pos, prevPos) {
+      if (prevPos === null || prevPos === undefined) {
+        return `<span class="diff-badge diff-new">NEW</span>`;
+      }
+      const diff = prevPos - pos;
+      if (diff > 0) {
+        return `<span class="diff-badge diff-up">▲ +${diff}</span>`;
+      } else if (diff < 0) {
+        return `<span class="diff-badge diff-down">▼ ${diff}</span>`;
+      }
+      return `<span class="diff-badge diff-same">-</span>`;
+    }
+
+    async function fetch2026LiveStandings() {
+      const badgeEl = document.getElementById('api-status-badge');
+      badgeEl.style.display = 'inline-block';
+      badgeEl.textContent = 'API 동기화 중...';
+      badgeEl.style.backgroundColor = '#555';
+
+      try {
+        const [conRes, drvRes] = await Promise.all([
+          fetch('https://api.jolpi.ca/ergast/f1/2026/constructorStandings.json'),
+          fetch('https://api.jolpi.ca/ergast/f1/2026/driverStandings.json')
+        ]);
+
+        if (!conRes.ok || !drvRes.ok) throw new Error('API 응답 오류');
+
+        const conJson = await conRes.json();
+        const drvJson = await drvRes.json();
+
+        const conList = conJson.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings || [];
+        const drvList = drvJson.MRData.StandingsTable.StandingsLists[0]?.DriverStandings || [];
+        const roundNum = conJson.MRData.StandingsTable.StandingsLists[0]?.round || '';
+
+        if (conList.length > 0) {
+          HISTORY_DATA['2026'].constructors = conList.map(item => {
+            const cId = item.Constructor.constructorId;
+            return {
+              pos: parseInt(item.position, 10),
+              prevPos: PREV_POS_2025_TEAM[cId] !== undefined ? PREV_POS_2025_TEAM[cId] : null,
+              name: TEAM_NAME_KO[cId] || item.Constructor.name,
+              color: TEAM_COLOR_MAP[cId] || '#888',
+              pts: `${item.points}pt`
+            };
+          });
+        }
+
+        if (drvList.length > 0) {
+          HISTORY_DATA['2026'].drivers = drvList.map(item => {
+            const dId = item.Driver.driverId;
+            const cId = item.Constructors[0]?.constructorId || '';
+            return {
+              pos: parseInt(item.position, 10),
+              prevPos: PREV_POS_2025_DRIVER[dId] !== undefined ? PREV_POS_2025_DRIVER[dId] : null,
+              name: DRIVER_NAME_KO[dId] || `${item.Driver.givenName} ${item.Driver.familyName}`,
+              team: TEAM_NAME_KO[cId] || item.Constructors[0]?.name || '',
+              color: TEAM_COLOR_MAP[cId] || '#888',
+              pts: `${item.points}pt`
+            };
+          });
+        }
+
+        badgeEl.textContent = roundNum ? `LIVE API (2026 Rd.${roundNum} 반영)` : 'LIVE API (2026 공식 순위)';
+        badgeEl.style.backgroundColor = '#15803d';
+      } catch (err) {
+        console.warn('2026 API 호출 실패, 최신 공식 데이터로 대체 표시:', err);
+        badgeEl.textContent = '2026 공식 순위 (Rd.21 기준)';
+        badgeEl.style.backgroundColor = '#222';
+      }
+    }
+
+    async function selectSeason(year, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+
+      const contentWrap = document.getElementById('history-content-wrap');
+      contentWrap.classList.remove('animate-switch');
+      void contentWrap.offsetWidth;
+      contentWrap.classList.add('animate-switch');
+
+      const badgeEl = document.getElementById('api-status-badge');
+      if (year === '2026') {
+        await fetch2026LiveStandings();
+      } else {
+        badgeEl.style.display = 'inline-block';
+        badgeEl.textContent = `${year} FINAL ARCHIVE`;
+        badgeEl.style.backgroundColor = '#444';
+      }
+
+      const data = HISTORY_DATA[year] || HISTORY_DATA['2026'];
+
+      document.getElementById('season-title').textContent = `${year} FORMULA 1 SEASON HISTORY`;
+      document.getElementById('season-summary').textContent = data.summary;
+      document.getElementById('chart-title').textContent = `${year} TOP TEAMS SEASON POINTS PROGRESSION (분기별 누적 포인트 추이)`;
+      document.getElementById('roster-title').textContent = `${year} TEAM ROSTER & LINEUP CHANGES (팀별 드라이버 로스터 변화)`;
+
+      // 1. 컨스트럭터 순위 변화 렌더링
+      document.getElementById('constructor-history-list').innerHTML = data.constructors.map(c => `
+        <div class="rank-row">
+          <div class="rr-left">
+            <span class="rr-pos">${c.pos}</span>
+            <span class="rr-stripe" style="background-color: ${c.color};"></span>
+            <div class="rr-info">
+              <span class="rr-name">${c.name}</span>
+              <span class="rr-sub">${c.prevPos ? `전년 ${c.prevPos}위` : '신규 참가 팀'}</span>
+            </div>
+          </div>
+          <div class="rr-right">
+            ${renderDiffBadge(c.pos, c.prevPos)}
+            <span class="rr-pts">${c.pts}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 2. 드라이버 순위 변화 렌더링
+      document.getElementById('driver-history-list').innerHTML = data.drivers.map(d => `
+        <div class="rank-row">
+          <div class="rr-left">
+            <span class="rr-pos">${d.pos}</span>
+            <span class="rr-stripe" style="background-color: ${d.color};"></span>
+            <div class="rr-info">
+              <span class="rr-name">${d.name}</span>
+              <span class="rr-sub">${d.team} · ${d.prevPos ? `전년 ${d.prevPos}위` : 'F1 루키 시즌'}</span>
+            </div>
+          </div>
+          <div class="rr-right">
+            ${renderDiffBadge(d.pos, d.prevPos)}
+            <span class="rr-pts">${d.pts}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 3. 시즌 포인트 추이 SVG 그래프 렌더링
+      renderTrendChart(data.progression);
+
+      // 4. 팀 로스터 변화 카드 렌더링
+      document.getElementById('roster-grid').innerHTML = data.rosters.map(r => {
+        const statusTag = (st) => {
+          if (st === 'IN') return `<span class="tag-in">IN</span>`;
+          if (st === 'ROOKIE') return `<span class="tag-rookie">ROOKIE</span>`;
+          return `<span class="tag-stay">유지</span>`;
+        };
+
+        return `
+          <div class="roster-card" style="border-top-color: ${r.color};">
+            <div>
+              <div class="rc-team-header" style="margin-bottom: 12px;">
+                <span class="rc-team-name">${r.team}</span>
+                <span class="rc-change-tag ${r.changed ? 'changed' : ''}">${r.badge}</span>
+              </div>
+              <div class="rc-drivers">
+                <div class="rc-driver-line">
+                  <span>1st · ${r.d1.name}</span>
+                  ${statusTag(r.d1.status)}
+                </div>
+                <div class="rc-driver-line">
+                  <span>2nd · ${r.d2.name}</span>
+                  ${statusTag(r.d2.status)}
+                </div>
+              </div>
+            </div>
+            <p class="rc-note">${r.note}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTrendChart(seriesList) {
+      const legendEl = document.getElementById('chart-legend');
+      const svgEl = document.getElementById('trend-svg');
+
+      legendEl.innerHTML = seriesList.map(s => `
+        <div class="legend-item">
+          <span class="legend-line" style="background-color: ${s.color};"></span>
+          <span>${s.name} (${s.points[s.points.length - 1]}pt)</span>
+        </div>
+      `).join('');
+
+      const allPts = seriesList.flatMap(s => s.points);
+      const maxPt = Math.max(...allPts, 100);
+      const width = 800;
+      const height = 220;
+      const padX = 40;
+      const padY = 24;
+      const labels = ['R1 개막', 'R6 초반', 'R12 중반', 'R18 후반', 'LATEST 최종'];
+
+      let gridHTML = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = padY + ((height - padY * 2) / 4) * i;
+        gridHTML += `<line x1="${padX}" y1="${y}" x2="${width - padX}" y2="${y}" stroke="#D6D6D6" stroke-width="1" />`;
+      }
+
+      labels.forEach((label, idx) => {
+        const x = padX + ((width - padX * 2) / (labels.length - 1)) * idx;
+        gridHTML += `<text x="${x}" y="${height - 4}" font-size="11" font-weight="700" fill="#555" text-anchor="middle">${label}</text>`;
+      });
+
+      const linesHTML = seriesList.map(s => {
+        const coords = s.points.map((pt, idx) => {
+          const x = padX + ((width - padX * 2) / (s.points.length - 1)) * idx;
+          const y = (height - padY) - ((pt / maxPt) * (height - padY * 2));
+          return { x, y, pt };
+        });
+
+        const pathD = coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+        const circles = coords.map(c => `
+          <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${s.color}" stroke="#FFF" stroke-width="1.5" />
+        `).join('');
+
+        return `
+          <path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          ${circles}
+        `;
+      }).join('');
+
+      svgEl.innerHTML = gridHTML + linesHTML;
+    }
+
+    selectSeason('2026', document.querySelector('.year-btn.active'));
+  </script>
+</body>
+</html>

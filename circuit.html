@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITSTOP - Circuit</title>
+  <!-- 공통 CSS & 공통 테마/네비게이션 JS 연결 -->
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: circuitPageFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes circuitPageFade {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 1. 선택된 서킷 상세 패널 */
+    .circuit-detail-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 36px 40px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 36px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .circuit-detail-panel.animate-switch {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0.4; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .circuit-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .gp-badge {
+      background-color: var(--team-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .opened-badge {
+      background-color: #222;
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .circuit-ko-name {
+      font-size: 32px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .circuit-en-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 18px;
+    }
+
+    /* 역대 최다 우승 하이라이트 박스 */
+    .most-wins-box {
+      background-color: #FFFFFF;
+      border-left: 4px solid var(--team-primary);
+      padding: 14px 18px;
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .mw-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--team-primary);
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .mw-driver {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111;
+    }
+    .mw-years {
+      font-size: 12px;
+      color: #666;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    /* 서킷 역사 및 특징 설명 */
+    .circuit-history {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #222;
+      word-break: keep-all;
+      margin-bottom: 22px;
+    }
+
+    /* 서킷 제원 그리드 */
+    .circuit-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      background-color: #ECECEC;
+      padding: 14px 16px;
+      border-radius: 4px;
+    }
+    .spec-item { display: flex; flex-direction: column; }
+    .spec-label { font-size: 10.5px; color: #666; font-weight: 700; }
+    .spec-value { font-size: 13.5px; font-weight: 800; color: #111; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    /* 우측 트랙 레이아웃 이미지 박스 */
+    .track-map-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #ECECEC;
+      border-radius: 6px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+    .track-map-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.35s ease;
+    }
+    .track-map-box:hover img {
+      transform: scale(1.04);
+    }
+    .map-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      color: #555;
+    }
+    .map-placeholder-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #222;
+    }
+    .map-placeholder-sub {
+      font-size: 12px;
+      color: #777;
+    }
+
+    /* 2. 전체 서킷 목록 패널 */
+    .circuit-list-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 24px 28px;
+    }
+    .list-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background-color: #ECECEC;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { background-color: #FFF; }
+    .filter-btn.active {
+      background-color: var(--team-header-bg);
+      color: #FFF;
+    }
+
+    .circuit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .circuit-card {
+      background-color: #ECECEC;
+      border-radius: 6px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .circuit-card:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+    .circuit-card.selected {
+      background-color: #FFFFFF;
+      border-color: var(--team-primary);
+    }
+
+    .cc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cc-gp {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--team-primary);
+    }
+    .cc-country {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background-color: #D9D9D9;
+      color: #333;
+    }
+    .cc-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+    .cc-sub {
+      font-size: 12px;
+      color: #666;
+    }
+    .cc-bottom {
+      border-top: 1px solid #DCDCDC;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #333;
+    }
+    .cc-winner {
+      font-weight: 700;
+      color: #111;
+    }
+
+    @media (max-width: 900px) {
+      .circuit-detail-panel { grid-template-columns: 1fr; padding: 24px; }
+      .circuit-specs-grid { grid-template-columns: repeat(2, 1fr); }
+      .track-map-box { max-width: 340px; margin: 0 auto; }
+      .circuit-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 공통 헤더 -->
+  <header></header>
+
+  <main>
+    <!-- 1. 선택된 서킷 상세 정보 (역사, 최다 우승자, 제원, 트랙 맵) -->
+    <section class="circuit-detail-panel" id="circuit-detail-panel"></section>
+
+    <!-- 2. 2026 시즌 전체 서킷 리스트 -->
+    <section class="circuit-list-panel">
+      <div class="list-top-bar">
+        <div class="section-title">2026 FORMULA 1 SEASON CIRCUITS (클릭 시 서킷 역사 및 최다 우승자 확인)</div>
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" onclick="setRegionFilter('all', this)">전체 서킷</button>
+          <button type="button" class="filter-btn" onclick="setRegionFilter('europe', this)">유럽</button>
+          <button type="button" class="filter-btn" onclick="setRegionFilter('asia', this)">아시아 · 중동</button>
+          <button type="button" class="filter-btn" onclick="setRegionFilter('americas', this)">아메리카 · 오세아니아</button>
+        </div>
+      </div>
+
+      <div class="circuit-grid" id="circuit-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    renderGlobalHeader('circuit');
+
+    const CIRCUITS_DATA = [
+      {
+        id: 'albert_park',
+        gpName: '호주 그랑프리 (Australian GP)',
+        koName: '앨버트 파크 서킷',
+        enName: 'Albert Park Circuit',
+        country: '호주 · 멜버른',
+        region: 'americas',
+        firstGP: '1996년',
+        mostWinsDriver: '미하엘 슈마허 (4승)',
+        mostWinsYears: '2000, 2001, 2002, 2004',
+        history: '멜버른 도심 앨버트 호수 주변의 공공 도로를 연결해 조성된 반영구 시가지 서킷입니다. 1996년 애들레이드에서 멜버른으로 개최지가 이전된 이후 수많은 시즌 개막전의 무대가 되었으며, 2021년 대대적인 코너 개수를 통해 초고속 레이아웃으로 재탄생했습니다.',
+        length: '5.278 km',
+        laps: '58 Laps',
+        corners: '14개',
+        lapRecord: '1:19.813 (샤를 르클레르, 2024)',
+        mapImg: './images/circuits/albert_park.png'
+      },
+      {
+        id: 'shanghai',
+        gpName: '중국 그랑프리 (Chinese GP)',
+        koName: '상하이 인터내셔널 서킷',
+        enName: 'Shanghai International Circuit',
+        country: '중국 · 상하이',
+        region: 'asia',
+        firstGP: '2004년',
+        mostWinsDriver: '루이스 해밀턴 (6승)',
+        mostWinsYears: '2008, 2011, 2014, 2015, 2017, 2019',
+        history: '한자 "上(위 상)"을 형상화한 독특한 레이아웃으로 2004년 개장했습니다. 점점 좁아지는 달팽이 모양의 1~3번 코너와 1.17km에 달하는 긴 백 스트레이트가 특징이며, 2007년 루이스 해밀턴의 피트 레인 진입 사고 등 드라마틱한 명장면이 탄생한 곳입니다.',
+        length: '5.451 km',
+        laps: '56 Laps',
+        corners: '16개',
+        lapRecord: '1:32.238 (미하엘 슈마허, 2004)',
+        mapImg: './images/circuits/shanghai.png'
+      },
+      {
+        id: 'suzuka',
+        gpName: '일본 그랑프리 (Japanese GP)',
+        koName: '스즈카 인터내셔널 레이싱 코스',
+        enName: 'Suzuka International Racing Course',
+        country: '일본 · 스즈카',
+        region: 'asia',
+        firstGP: '1987년',
+        mostWinsDriver: '미하엘 슈마허 (6승)',
+        mostWinsYears: '1995, 1997, 2000, 2001, 2002, 2004',
+        history: '1962년 혼다의 테스트 트랙으로 건설된 세계 유일의 8자형 입체 교차 서킷입니다. S자 커브, 스푼 커브, 130R 등 드라이버의 기량을 극한까지 시험하는 코너들이 즐비하며, 아일톤 세나와 알랭 프로스트의 전설적인 타이틀 결정전 무대로 유명합니다.',
+        length: '5.807 km',
+        laps: '53 Laps',
+        corners: '18개',
+        lapRecord: '1:30.965 (키미 안토넬리, 2025)',
+        mapImg: './images/circuits/suzuka.png'
+      },
+      {
+        id: 'bahrain',
+        gpName: '바레인 그랑프리 (Bahrain GP)',
+        koName: '바레인 인터내셔널 서킷',
+        enName: 'Bahrain International Circuit',
+        country: '바레인 · 사키르',
+        region: 'asia',
+        firstGP: '2004년',
+        mostWinsDriver: '루이스 해밀턴 (5승)',
+        mostWinsYears: '2014, 2015, 2019, 2020, 2021',
+        history: '2004년 중동 지역 최초로 F1 그랑프리를 개최한 사막 한가운데의 서킷입니다. 2014년 대회 10주년을 맞아 화려한 야간 레이스로 전환되었으며, 강력한 헤비 브레이킹 존이 많아 매 라운드 치열한 추월 공방전이 벌어집니다.',
+        length: '5.412 km',
+        laps: '57 Laps',
+        corners: '15개',
+        lapRecord: '1:31.447 (페드로 데 라 로사, 2005)',
+        mapImg: './images/circuits/bahrain.png'
+      },
+      {
+        id: 'jeddah',
+        gpName: '사우디아라비아 그랑프리 (Saudi Arabian GP)',
+        koName: '제다 코니쉬 서킷',
+        enName: 'Jeddah Corniche Circuit',
+        country: '사우디아라비아 · 제다',
+        region: 'asia',
+        firstGP: '2021년',
+        mostWinsDriver: '막스 베르스타펜 (2승)',
+        mostWinsYears: '2022, 2024',
+        history: '홍해 해안선을 따라 조성된 F1 역사상 가장 빠른 시가지 서킷입니다. 평균 시속이 250km/h를 넘나들며, 벽과 맞닿은 채 고속 블라인드 코너 27개를 질주하는 극한의 집중력이 요구됩니다.',
+        length: '6.174 km',
+        laps: '50 Laps',
+        corners: '27개',
+        lapRecord: '1:30.734 (루이스 해밀턴, 2021)',
+        mapImg: './images/circuits/jeddah.png'
+      },
+      {
+        id: 'miami',
+        gpName: '마이애미 그랑프리 (Miami GP)',
+        koName: '마이애미 인터내셔널 오토드롬',
+        enName: 'Miami International Autodrome',
+        country: '미국 · 마이애미 가든스',
+        region: 'americas',
+        firstGP: '2022년',
+        mostWinsDriver: '막스 베르스타펜 · 오스카 피아스트리 (2승)',
+        mostWinsYears: '베르스타펜(22, 23) / 피아스트리(25) 등',
+        history: 'NFL 마이애미 돌핀스의 홈구장인 하드록 스타디움 주변 부지를 활용해 2022년 첫선을 보였습니다. 고저차가 있는 시케인 구간과 긴 직선 구간이 조화를 이루며 화려한 엔터테인먼트 요소로 미국 F1 붐을 상징하는 무대입니다.',
+        length: '5.412 km',
+        laps: '57 Laps',
+        corners: '19개',
+        lapRecord: '1:29.708 (막스 베르스타펜, 2023)',
+        mapImg: './images/circuits/miami.png'
+      },
+      {
+        id: 'villeneuve',
+        gpName: '캐나다 그랑프리 (Canadian GP)',
+        koName: '질 빌뇌브 서킷',
+        enName: 'Circuit Gilles Villeneuve',
+        country: '캐나다 · 몬트리올',
+        region: 'americas',
+        firstGP: '1978년',
+        mostWinsDriver: '미하엘 슈마허 · 루이스 해밀턴 (7승)',
+        mostWinsYears: '슈마허(94~04) / 해밀턴(07~19)',
+        history: '세인트로렌스 강의 인공섬 노트르담 섬에 자리한 서킷으로, 캐나다의 전설적인 F1 드라이버 질 빌뇌브를 기려 명명되었습니다. 마지막 시케인 출구 외벽에 수많은 챔피언들이 충돌하면서 붙은 별명 "챔피언의 벽(Wall of Champions)"으로 유명합니다.',
+        length: '4.361 km',
+        laps: '70 Laps',
+        corners: '14개',
+        lapRecord: '1:13.078 (발테리 보타스, 2019)',
+        mapImg: './images/circuits/villeneuve.png'
+      },
+      {
+        id: 'monaco',
+        gpName: '모나코 그랑프리 (Monaco GP)',
+        koName: '모나코 시가지 서킷',
+        enName: 'Circuit de Monaco',
+        country: '모나코 · 몬테카를로',
+        region: 'europe',
+        firstGP: '1950년',
+        mostWinsDriver: '아일톤 세나 (6승)',
+        mostWinsYears: '1987, 1989, 1990, 1991, 1992, 1993',
+        history: '1929년 창설되어 1950년 F1 원년 시즌부터 함께한 모터스포츠의 왕관 같은 서킷입니다. 트랙 폭이 매우 좁고 런오프가 거의 없어 단 한 순간의 실수도 용납되지 않으며, 토요일 예선 퀄리파잉이 사실상 우승을 결정짓는 극한의 무대입니다.',
+        length: '3.337 km',
+        laps: '78 Laps',
+        corners: '19개',
+        lapRecord: '1:12.909 (루이스 해밀턴, 2021)',
+        mapImg: './images/circuits/monaco.png'
+      },
+      {
+        id: 'barcelona',
+        gpName: '바르셀로나-카탈루냐 그랑프리',
+        koName: '바르셀로나-카탈루냐 서킷',
+        enName: 'Circuit de Barcelona-Catalunya',
+        country: '스페인 · 몬멜로',
+        region: 'europe',
+        firstGP: '1991년',
+        mostWinsDriver: '미하엘 슈마허 · 루이스 해밀턴 (6승)',
+        mostWinsYears: '슈마허(95~04) / 해밀턴(14~21)',
+        history: '1991년 개장 이래 F1 팀들의 프리시즌 테스트 및 차량 공력 성능의 표준 척도로 불려온 테크니컬 서킷입니다. 고속·중속·저속 코너가 모두 균형 있게 배치되어 있어 머신의 종합적인 완성도를 가장 정확히 드러냅니다.',
+        length: '4.657 km',
+        laps: '66 Laps',
+        corners: '14개',
+        lapRecord: '1:15.743 (오스카 피아스트리, 2025)',
+        mapImg: './images/circuits/barcelona.png'
+      },
+      {
+        id: 'red_bull_ring',
+        gpName: '오스트리아 그랑프리 (Austrian GP)',
+        koName: '레드불 링',
+        enName: 'Red Bull Ring',
+        country: '오스트리아 · 슈필베르크',
+        region: 'europe',
+        firstGP: '1970년',
+        mostWinsDriver: '막스 베르스타펜 (4승)',
+        mostWinsYears: '2018, 2019, 2021, 2023',
+        history: '알프스 산맥 스티리아 구릉지에 자리한 서킷으로, 과거 외스터라이히링·A1 링을 거쳐 레드불의 인수 후 2014년 F1에 복귀했습니다. 10개의 코너로 구성된 짧고 빠른 레이아웃 덕분에 랩타임 격차가 매우 촘촘해 박진감 넘치는 배틀이 펼쳐집니다.',
+        length: '4.318 km',
+        laps: '71 Laps',
+        corners: '10개',
+        lapRecord: '1:05.619 (카를로스 사인츠, 2020)',
+        mapImg: './images/circuits/red_bull_ring.png'
+      },
+      {
+        id: 'silverstone',
+        gpName: '영국 그랑프리 (British GP)',
+        koName: '실버스톤 서킷',
+        enName: 'Silverstone Circuit',
+        country: '영국 · 실버스톤',
+        region: 'europe',
+        firstGP: '1950년',
+        mostWinsDriver: '루이스 해밀턴 (9승)',
+        mostWinsYears: '2008, 2014~2017, 2019~2021, 2024',
+        history: '1950년 5월 13일 사상 최초의 F1 월드 챔피언십 레이스가 열린 "F1의 성지"입니다. 제2차 세계대전 당시 영국 공군 비행장 활주로를 기반으로 만들어졌으며, 마고츠-베케츠-채플로 이어지는 초고속 연속 코너는 드라이버들에게 엄청난 횡가속도(G-Force)를 선사합니다.',
+        length: '5.891 km',
+        laps: '52 Laps',
+        corners: '18개',
+        lapRecord: '1:27.097 (막스 베르스타펜, 2020)',
+        mapImg: './images/circuits/silverstone.png'
+      },
+      {
+        id: 'spa',
+        gpName: '벨기에 그랑프리 (Belgian GP)',
+        koName: '스파-프랑코르샹 서킷',
+        enName: 'Circuit de Spa-Francorchamps',
+        country: '벨기에 · 스타벨로',
+        region: 'europe',
+        firstGP: '1950년',
+        mostWinsDriver: '미하엘 슈마허 (6승)',
+        mostWinsYears: '1992, 1995, 1996, 1997, 2001, 2002',
+        history: '아르덴 숲속을 가로지르는 F1 최장 길이(7.004km)의 전설적인 서킷입니다. 급경사 오르막 코너 "오 루즈(Eau Rouge) & 라디옹"과 시시각각 변하는 예측 불가의 국지성 소나기로 인해 모든 드라이버가 가장 사랑하고 경외하는 트랙입니다.',
+        length: '7.004 km',
+        laps: '44 Laps',
+        corners: '19개',
+        lapRecord: '1:44.701 (세르히오 페레즈, 2024)',
+        mapImg: './images/circuits/spa.png'
+      },
+      {
+        id: 'hungaroring',
+        gpName: '헝가리 그랑프리 (Hungarian GP)',
+        koName: '헝가로링',
+        enName: 'Hungaroring',
+        country: '헝가리 · 모조로드',
+        region: 'europe',
+        firstGP: '1986년',
+        mostWinsDriver: '루이스 해밀턴 (8승)',
+        mostWinsYears: '2007, 2009, 2012, 2013, 2016, 2018, 2019, 2020',
+        history: '1986년 냉전 시기 동구권 최초로 F1 그랑프리를 개최하며 역사를 쓴 서킷입니다. 직선 구간이 짧고 연속적인 저·중속 코너가 쉼 없이 이어져 "벽 없는 모나코"로 불리며, 한여름의 폭염 속에서 체력 소모가 극심한 레이스로 꼽힙니다.',
+        length: '4.381 km',
+        laps: '70 Laps',
+        corners: '14개',
+        lapRecord: '1:16.627 (루이스 해밀턴, 2020)',
+        mapImg: './images/circuits/hungaroring.png'
+      },
+      {
+        id: 'zandvoort',
+        gpName: '네덜란드 그랑프리 (Dutch GP)',
+        koName: '잔드보르트 서킷',
+        enName: 'Circuit Zandvoort',
+        country: '네덜란드 · 잔드보르트',
+        region: 'europe',
+        firstGP: '1952년',
+        mostWinsDriver: '짐 클라크 (4승)',
+        mostWinsYears: '1963, 1964, 1965, 1967',
+        history: '북해 해안 모래언덕 위에 자리한 클래식 서킷으로, 1985년 이후 36년 만인 2021년 F1 캘린더에 복귀했습니다. 최종 코너 아리 루옌다이크 코너의 18도 급경사 뱅크(Banking) 각도는 F1에서 보기 드문 역동적인 주행 라인을 만들어냅니다.',
+        length: '4.259 km',
+        laps: '72 Laps',
+        corners: '14개',
+        lapRecord: '1:11.097 (루이스 해밀턴, 2021)',
+        mapImg: './images/circuits/zandvoort.png'
+      },
+      {
+        id: 'monza',
+        gpName: '이탈리아 그랑프리 (Italian GP)',
+        koName: '몬차 국립 서킷',
+        enName: 'Autodromo Nazionale Monza',
+        country: '이탈리아 · 몬차',
+        region: 'europe',
+        firstGP: '1950년',
+        mostWinsDriver: '미하엘 슈마허 · 루이스 해밀턴 (5승)',
+        mostWinsYears: '슈마허(96~06) / 해밀턴(12~18)',
+        history: '1922년 개장한 세계에서 가장 오래된 모터스포츠 전용 서킷 중 하나로 "스피드의 전당(Temple of Speed)"이라 불립니다. 랩의 약 80%를 풀 스로틀로 질주하며 최고 시속 350km/h를 넘나들고, 페라리 홈 팬 "티포시"의 열광적인 응원이 상징입니다.',
+        length: '5.793 km',
+        laps: '53 Laps',
+        corners: '11개',
+        lapRecord: '1:21.046 (루벤스 바리첼로, 2004)',
+        mapImg: './images/circuits/monza.png'
+      },
+      {
+        id: 'madring',
+        gpName: '스페인 그랑프리 (Spanish GP - Madrid)',
+        koName: '마드링 서킷',
+        enName: 'Madring',
+        country: '스페인 · 마드리드',
+        region: 'europe',
+        firstGP: '2026년 (신규)',
+        mostWinsDriver: '안드레아 키미 안토넬리 (1승)',
+        mostWinsYears: '2026 (초대 우승)',
+        history: '2026 시즌 스페인 그랑프리의 새로운 무대로 합류한 마드리드 IFEMA 전시단지 기반의 하이브리드 시가지 서킷입니다. 고속 섹션과 테크니컬한 도심 구간이 결합되어 있으며, 2026년 9월 역사적인 첫 F1 대회를 개최했습니다.',
+        length: '5.474 km',
+        laps: '57 Laps',
+        corners: '22개',
+        lapRecord: '2026 시즌 신규 트랙',
+        mapImg: './images/circuits/madring.png'
+      },
+      {
+        id: 'baku',
+        gpName: '아제르바이잔 그랑프리 (Azerbaijan GP)',
+        koName: '바쿠 시티 서킷',
+        enName: 'Baku City Circuit',
+        country: '아제르바이잔 · 바쿠',
+        region: 'asia',
+        firstGP: '2016년',
+        mostWinsDriver: '세르히오 페레즈 (2승)',
+        mostWinsYears: '2021, 2023',
+        history: '카스피해 연안의 현대식 고층 빌딩과 유네스코 세계유산 구시가지 성벽 사이를 질주하는 시가지 서킷입니다. 트랙 폭이 7.6m에 불과한 8번 성벽 코너와 2.2km에 이르는 초장거리 직선 구간이 공존해 매번 예측 불가능한 변수가 속출합니다.',
+        length: '6.003 km',
+        laps: '51 Laps',
+        corners: '20개',
+        lapRecord: '1:43.009 (샤를 르클레르, 2019)',
+        mapImg: './images/circuits/baku.png'
+      },
+      {
+        id: 'sepang',
+        gpName: '말레이시아 대체 개최 (2026 Rd.16)',
+        koName: '세팡 인터내셔널 서킷',
+        enName: 'Sepang International Circuit',
+        country: '말레이시아 · 세팡',
+        region: 'asia',
+        firstGP: '1999년',
+        mostWinsDriver: '세바스티안 베텔 (4승)',
+        mostWinsYears: '2010, 2011, 2013, 2015',
+        history: '1999년 헤르만 틸케가 설계한 현대식 F1 서킷의 효시로, 넓은 트랙 폭과 연꽃잎 모양의 그랜드스탠드 지붕이 특징입니다. 2017년 이후 캘린더를 떠났으나 2026 시즌 일정 조정에 따라 극적으로 복귀해 열대 스콜과 고온다습한 환경 속에서 명승부를 연출했습니다.',
+        length: '5.543 km',
+        laps: '56 Laps',
+        corners: '15개',
+        lapRecord: '1:34.080 (세바스티안 베텔, 2017)',
+        mapImg: './images/circuits/sepang.png'
+      },
+      {
+        id: 'singapore',
+        gpName: '싱가포르 그랑프리 (Singapore GP)',
+        koName: '마리나 베이 스트리트 서킷',
+        enName: 'Marina Bay Street Circuit',
+        country: '싱가포르 · 마리나 베이',
+        region: 'asia',
+        firstGP: '2008년',
+        mostWinsDriver: '세바스티안 베텔 (5승)',
+        mostWinsYears: '2011, 2012, 2013, 2015, 2019',
+        history: '2008년 F1 역사상 최초의 야간 나이트 레이스를 선보이며 현대 F1의 판도를 바꾼 시가지 서킷입니다. 수많은 코너와 높은 습도, 야간 조명 아래에서 2시간 가까이 이어지는 극한의 체력전으로 "드라이버들에게 가장 가혹한 레이스"로 불립니다.',
+        length: '4.940 km',
+        laps: '62 Laps',
+        corners: '19개',
+        lapRecord: '1:34.486 (다니엘 리카르도, 2024)',
+        mapImg: './images/circuits/singapore.png'
+      },
+      {
+        id: 'cota',
+        gpName: '미국 그랑프리 (United States GP)',
+        koName: '서킷 오브 디 아메리카스 (COTA)',
+        enName: 'Circuit of the Americas',
+        country: '미국 · 오스틴',
+        region: 'americas',
+        firstGP: '2012년',
+        mostWinsDriver: '루이스 해밀턴 (5승)',
+        mostWinsYears: '2012, 2014, 2015, 2016, 2017',
+        history: '2012년 미국 F1 부활을 알리며 개장한 반시계 방향 서킷입니다. 스타트 직후 41m 높이의 가파른 오르막을 올라가는 1번 코너가 트레이드마크이며, 실버스톤의 마고츠-베케츠와 호켄하임 스타디움 등 세계 명서킷의 코너들을 오마주해 설계되었습니다.',
+        length: '5.513 km',
+        laps: '56 Laps',
+        corners: '20개',
+        lapRecord: '1:36.169 (샤를 르클레르, 2019)',
+        mapImg: './images/circuits/cota.png'
+      },
+      {
+        id: 'mexico',
+        gpName: '멕시코시티 그랑프리 (Mexico City GP)',
+        koName: '아우토드로모 에르마노스 로드리게스',
+        enName: 'Autódromo Hermanos Rodríguez',
+        country: '멕시코 · 멕시코시티',
+        region: 'americas',
+        firstGP: '1963년',
+        mostWinsDriver: '막스 베르스타펜 (6승)',
+        mostWinsYears: '2017, 2018, 2021, 2022, 2023, 2026',
+        history: '해발 약 2,200m 고지대에 위치해 F1 캘린더 중 가장 공기가 희박한 서킷입니다. 낮은 공기 밀도로 인해 다운포스와 냉각 효율이 크게 떨어지며, 야구 경기장을 관통하는 "포로 솔(Foro Sol)" 섹션에서는 수만 명 관중의 함성이 트랙을 가득 메웁니다.',
+        length: '4.304 km',
+        laps: '71 Laps',
+        corners: '17개',
+        lapRecord: '1:17.774 (발테리 보타스, 2021)',
+        mapImg: './images/circuits/mexico.png'
+      },
+      {
+        id: 'interlagos',
+        gpName: '상파울루 그랑프리 (São Paulo GP)',
+        koName: '아우토드로모 호세 카를로스 파체 (인터라고스)',
+        enName: 'Autódromo José Carlos Pace',
+        country: '브라질 · 상파울루',
+        region: 'americas',
+        firstGP: '1973년',
+        mostWinsDriver: '알랭 프로스트 (6승)',
+        mostWinsYears: '1982, 1984, 1985, 1987, 1988, 1990',
+        history: '두 개의 호수 사이라는 뜻의 "인터라고스"로 더 잘 알려진 반시계 방향 서킷입니다. 기복이 심한 고저차와 변덕스러운 열대성 기후로 인해 2008년 루이스 해밀턴의 마지막 코너 극적 챔피언 등극 등 F1 역사상 가장 명승부가 많이 나온 트랙입니다.',
+        length: '4.309 km',
+        laps: '71 Laps',
+        corners: '15개',
+        lapRecord: '1:10.540 (발테리 보타스, 2018)',
+        mapImg: './images/circuits/interlagos.png'
+      },
+      {
+        id: 'las_vegas',
+        gpName: '라스베이거스 그랑프리 (Las Vegas GP)',
+        koName: '라스베이거스 스트립 서킷',
+        enName: 'Las Vegas Strip Circuit',
+        country: '미국 · 라스베이거스',
+        region: 'americas',
+        firstGP: '2023년',
+        mostWinsDriver: '막스 베르스타펜 (3승)',
+        mostWinsYears: '2023, 2024, 2026',
+        history: '세계적인 엔터테인먼트 중심지 라스베이거스 스트립 대로를 가로지르는 초고속 야간 시가지 서킷입니다. 1.9km에 달하는 직선 구간과 사막의 밤이 주는 차가운 노면 온도로 인해 타이어 예열 전략과 슬립스트림 추월전이 치열하게 전개됩니다.',
+        length: '6.201 km',
+        laps: '50 Laps',
+        corners: '17개',
+        lapRecord: '1:34.876 (랜도 노리스, 2024)',
+        mapImg: './images/circuits/las_vegas.png'
+      },
+      {
+        id: 'lusail',
+        gpName: '카타르 그랑프리 (Qatar GP)',
+        koName: '루사일 인터내셔널 서킷',
+        enName: 'Lusail International Circuit',
+        country: '카타르 · 루사일',
+        region: 'asia',
+        firstGP: '2021년',
+        mostWinsDriver: '막스 베르스타펜 (2승)',
+        mostWinsYears: '2023, 2024',
+        history: '원래 MotoGP 개최를 위해 설계된 서킷으로, 급격한 감속 구간 대신 끊임없이 이어지는 중·고속 유선형 코너 16개로 구성되어 있습니다. 조명 아래 펼쳐지는 야간 레이스에서 F1 머신의 코너링 그립 성능을 극한으로 보여줍니다.',
+        length: '5.419 km',
+        laps: '57 Laps',
+        corners: '16개',
+        lapRecord: '1:22.384 (랜도 노리스, 2024)',
+        mapImg: './images/circuits/lusail.png'
+      },
+      {
+        id: 'yas_marina',
+        gpName: '아부다비 그랑프리 (Abu Dhabi GP)',
+        koName: '야스 마리나 서킷',
+        enName: 'Yas Marina Circuit',
+        country: 'UAE · 아부다비',
+        region: 'asia',
+        firstGP: '2009년',
+        mostWinsDriver: '루이스 해밀턴 (5승)',
+        mostWinsYears: '2011, 2014, 2016, 2018, 2019',
+        history: '2009년 개장 이후 전통적으로 F1 시즌 최종전(피날레)을 장식해 온 트와일라잇(황혼~야간) 서킷입니다. 해 질 녘에 출발해 화려한 조명 아래 피니시 라인을 통과하며, 2021년 최종 랩 챔피언 결정전 등 수많은 역사의 마침표가 찍힌 무대입니다.',
+        length: '5.281 km',
+        laps: '58 Laps',
+        corners: '16개',
+        lapRecord: '1:25.637 (케빈 마그누센, 2024)',
+        mapImg: './images/circuits/yas_marina.png'
+      }
+    ];
+
+    let selectedCircuitId = 'albert_park';
+    let currentRegion = 'all';
+
+    function selectCircuit(circuitId, shouldScroll = true) {
+      const c = CIRCUITS_DATA.find(item => item.id === circuitId) || CIRCUITS_DATA[0];
+      selectedCircuitId = c.id;
+
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      const panel = document.getElementById('circuit-detail-panel');
+      panel.classList.remove('animate-switch');
+      void panel.offsetWidth;
+      panel.classList.add('animate-switch');
+
+      panel.innerHTML = `
+        <div>
+          <div class="circuit-badge-row">
+            <span class="gp-badge">${c.gpName}</span>
+            <span class="opened-badge">FIRST GP: ${c.firstGP} · ${c.country}</span>
+          </div>
+          <h1 class="circuit-ko-name">${c.koName}</h1>
+          <div class="circuit-en-name">${c.enName}</div>
+
+          <div class="most-wins-box">
+            <div>
+              <div class="mw-label">ALL-TIME MOST WINS (역대 최다 우승 드라이버)</div>
+              <div class="mw-driver">${c.mostWinsDriver}</div>
+            </div>
+            <div class="mw-years">${c.mostWinsYears}</div>
+          </div>
+
+          <p class="circuit-history">${c.history}</p>
+
+          <div class="circuit-specs-grid">
+            <div class="spec-item">
+              <span class="spec-label">CIRCUIT LENGTH</span>
+              <span class="spec-value">${c.length}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">RACE LAPS</span>
+              <span class="spec-value">${c.laps}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">CORNERS</span>
+              <span class="spec-value">${c.corners}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">LAP RECORD</span>
+              <span class="spec-value" style="font-size: 12px;">${c.lapRecord}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="track-map-box">
+          <img src="${c.mapImg}" alt="${c.koName} 레이아웃" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="map-placeholder" style="display: none;">
+            <span class="map-placeholder-title">${c.koName} 트랙 레이아웃</span>
+            <span class="map-placeholder-sub">(${c.mapImg})</span>
+          </div>
+        </div>
+      `;
+
+      renderCircuitGrid();
+    }
+
+    function setRegionFilter(region, btn) {
+      currentRegion = region;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCircuitGrid();
+    }
+
+    function renderCircuitGrid() {
+      const filtered = CIRCUITS_DATA.filter(c => {
+        if (currentRegion === 'all') return true;
+        return c.region === currentRegion;
+      });
+
+      const grid = document.getElementById('circuit-grid');
+      grid.innerHTML = filtered.map(c => {
+        const isSelected = c.id === selectedCircuitId;
+        return `
+          <div class="circuit-card ${isSelected ? 'selected' : ''}" onclick="selectCircuit('${c.id}', true)">
+            <div>
+              <div class="cc-top">
+                <span class="cc-gp">${c.gpName}</span>
+                <span class="cc-country">${c.country}</span>
+              </div>
+              <div class="cc-name">${c.koName}</div>
+              <div class="cc-sub">${c.enName} · ${c.length}</div>
+            </div>
+            <div class="cc-bottom">
+              <span>최다 우승</span>
+              <span class="cc-winner">${c.mostWinsDriver}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncCircuitFromHash() {
+      const hashKey = window.location.hash.replace('#', '');
+      selectCircuit(CIRCUITS_DATA.some(c => c.id === hashKey) ? hashKey : 'albert_park', false);
+    }
+
+    window.addEventListener('hashchange', syncCircuitFromHash);
+    syncCircuitFromHash();
+  </script>
+</body>
+</html>

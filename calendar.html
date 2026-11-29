@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITSTOP - Calendar & Results</title>
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: calendarPageFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes calendarPageFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gp-highlight-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 32px 36px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 32px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .gp-highlight-panel.animate-switch {
+      animation: detailSwitchFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes detailSwitchFade {
+      from { opacity: 0.55; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gp-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .round-badge {
+      background-color: var(--team-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .status-badge {
+      background-color: #222;
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .gp-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+    .gp-circuit {
+      font-size: 14px;
+      color: #444;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .countdown-box {
+      display: inline-flex;
+      gap: 16px;
+      background-color: #ECECEC;
+      padding: 14px 22px;
+      border-radius: 4px;
+      border-left: 4px solid var(--team-primary);
+    }
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 48px;
+    }
+    .cd-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111;
+    }
+    .cd-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    .session-card {
+      background-color: #ECECEC;
+      border-radius: 6px;
+      padding: 20px 24px;
+    }
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #D4D4D4;
+    }
+    .session-header-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111;
+    }
+    .kst-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background-color: #D9D9D9;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: #333;
+    }
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .session-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      padding: 6px 8px;
+      border-radius: 4px;
+    }
+    .session-row.main-race {
+      background-color: #FFFFFF;
+      font-weight: 700;
+      border-left: 3px solid var(--team-primary);
+    }
+    .session-name { color: #222; }
+    .session-time { font-weight: 600; color: #111; font-variant-numeric: tabular-nums; }
+
+    .results-panel {
+      display: none;
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 24px 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      animation: fadeSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .results-panel.visible {
+      display: block;
+    }
+    @keyframes fadeSlideDown {
+      0% { opacity: 0; transform: translateY(-10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .result-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background-color: #ECECEC;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background-color: #FFF; }
+    .tab-btn.active {
+      background-color: var(--team-primary);
+      color: #FFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .table-wrapper {
+      background-color: #ECECEC;
+      border-radius: 6px;
+      overflow-x: auto;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    table.result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    table.result-table thead {
+      position: sticky;
+      top: 0;
+      background-color: var(--team-header-bg);
+      color: #FFF;
+      z-index: 10;
+    }
+    table.result-table th {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    table.result-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #DCDCDC;
+      color: #111;
+    }
+    table.result-table tbody tr:hover {
+      background-color: #FFFFFF;
+    }
+
+    .pos-cell {
+      font-weight: 800;
+      width: 60px;
+      text-align: center;
+    }
+    .driver-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .team-stripe {
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .team-sub {
+      font-size: 12px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .diff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .diff-up {
+      background-color: rgba(22, 163, 74, 0.14);
+      color: #15803d;
+    }
+    .diff-down {
+      background-color: rgba(232, 0, 45, 0.12);
+      color: #E8002D;
+    }
+    .diff-same {
+      background-color: rgba(0, 0, 0, 0.06);
+      color: #666;
+    }
+
+    .calendar-panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 24px 28px;
+    }
+    .calendar-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+    }
+    .filter-btn {
+      background-color: #ECECEC;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { background-color: #FFF; }
+    .filter-btn.active {
+      background-color: var(--team-header-bg);
+      color: #FFF;
+    }
+
+    .race-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .race-card {
+      background-color: #ECECEC;
+      border-radius: 6px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .race-card:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+    .race-card.selected {
+      background-color: #FFFFFF;
+      border-color: var(--team-primary);
+    }
+    .race-card.completed {
+      opacity: 0.85;
+    }
+    .race-card.completed:hover, .race-card.completed.selected {
+      opacity: 1;
+    }
+
+    .rc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rc-round {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--team-primary);
+    }
+    .rc-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background-color: #D9D9D9;
+      color: #333;
+    }
+    .rc-tag.next {
+      background-color: var(--team-primary);
+      color: #FFF;
+    }
+    .rc-tag.quali-done {
+      background-color: #15803d;
+      color: #FFF;
+    }
+    .rc-tag.done {
+      background-color: #222;
+      color: #FFF;
+    }
+
+    .rc-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 4px;
+    }
+    .rc-circuit {
+      font-size: 12px;
+      color: #666;
+    }
+    .rc-bottom {
+      border-top: 1px solid #DCDCDC;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #222;
+    }
+
+    @media (max-width: 900px) {
+      .gp-highlight-panel { grid-template-columns: 1fr; padding: 24px; }
+      .race-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header></header>
+
+  <main>
+    <section class="gp-highlight-panel" id="gp-highlight-panel">
+      <div>
+        <div class="gp-badge-row">
+          <span class="round-badge" id="detail-round">ROUND -</span>
+          <span class="status-badge" id="detail-status">LOADING</span>
+        </div>
+        <h1 class="gp-title" id="detail-title">그랑프리 일정 불러오는 중...</h1>
+        <p class="gp-circuit" id="detail-circuit">-</p>
+
+        <div class="countdown-box" id="countdown-box">
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-days">00</span>
+            <span class="cd-label">DAYS</span>
+          </div>
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-hours">00</span>
+            <span class="cd-label">HOURS</span>
+          </div>
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-mins">00</span>
+            <span class="cd-label">MINS</span>
+          </div>
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-secs">00</span>
+            <span class="cd-label">SECS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-header">
+          <span class="session-header-title">SESSION SCHEDULE</span>
+          <span class="kst-tag">한국 표준시 (KST) 기준</span>
+        </div>
+        <div class="session-list" id="session-list"></div>
+      </div>
+    </section>
+
+    <section class="results-panel" id="results-panel">
+      <div class="results-top-bar">
+        <div class="section-title" id="results-panel-title">RACE & QUALIFYING RESULTS</div>
+        <div class="result-tabs">
+          <button type="button" class="tab-btn active" id="tab-race" onclick="switchResultTab('race')">본 레이스 결과 (순위 변동)</button>
+          <button type="button" class="tab-btn" id="tab-quali" onclick="switchResultTab('quali')">퀄리파잉 결과 (Q1~Q3)</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper" id="results-table-container">
+        <p style="padding: 20px; font-size: 13px; color: #555;">경기 결과를 불러오는 중...</p>
+      </div>
+    </section>
+
+    <section class="calendar-panel">
+      <div class="calendar-top-bar">
+        <div class="section-title">FORMULA 1 SEASON CALENDAR (예선·결선 완료 경기 클릭 시 결과 확인)</div>
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" onclick="setFilter('all', this)">전체 일정</button>
+          <button type="button" class="filter-btn" onclick="setFilter('upcoming', this)">예정된 경기</button>
+          <button type="button" class="filter-btn" onclick="setFilter('completed', this)">종료된 경기</button>
+        </div>
+      </div>
+
+      <div class="race-grid" id="race-grid">
+        <p style="font-size: 14px; color: #555;">캘린더 일정을 불러오는 중...</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    renderGlobalHeader('calendar');
+
+    const TEAM_COLOR_MAP = {
+      mercedes: '#00A19B',
+      red_bull: '#3671C6',
+      ferrari: '#E8002D',
+      mclaren: '#FF8000',
+      aston_martin: '#229971',
+      alpine: '#FF87BC',
+      williams: '#00A0DE',
+      rb: '#6692FF',
+      sauber: '#52E252',
+      audi: '#F50537',
+      cadillac: '#C5A059',
+      haas: '#B6BABD'
+    };
+
+    const TEAM_NAME_KO = {
+      mercedes: '메르세데스-AMG',
+      red_bull: '레드불 레이싱',
+      ferrari: '스쿠데리아 페라리',
+      mclaren: '맥라렌',
+      aston_martin: '애스턴 마틴',
+      alpine: '알핀',
+      williams: '윌리엄스',
+      rb: '레이싱 불스',
+      sauber: '자우버',
+      audi: '아우디 F1',
+      cadillac: '캐딜락 F1',
+      haas: '하스 F1 팀'
+    };
+
+    const DRIVER_NAME_KO = {
+      max_verstappen: '막스 베르스타펜',
+      leclerc: '샤를 르클레르',
+      norris: '랜도 노리스',
+      hamilton: '루이스 해밀턴',
+      piastri: '오스카 피아스트리',
+      russell: '조지 러셀',
+      sainz: '카를로스 사인츠',
+      alonso: '페르난도 알론소',
+      antonelli: '안드레아 키미 안토넬리',
+      lawson: '리암 로슨',
+      gasly: '피에르 가슬리',
+      albon: '알렉산더 알본',
+      stroll: '랜스 스트롤',
+      hulkenberg: '니코 휠켄베르크',
+      ocon: '에스테반 오콘',
+      bearman: '올리버 베어먼',
+      bortoleto: '가브리엘 보르톨레토',
+      hadjar: '아이작 하자르',
+      lindblad: '아비드 린드블라드',
+      colapinto: '프랑코 콜라핀토',
+      bottas: '발테리 보타스',
+      perez: '세르히오 페레즈'
+    };
+
+    const GP_NAME_KO = {
+      'Australian Grand Prix': '호주 그랑프리',
+      'Chinese Grand Prix': '중국 그랑프리',
+      'Japanese Grand Prix': '일본 그랑프리',
+      'Bahrain Grand Prix': '바레인 그랑프리',
+      'Saudi Arabian Grand Prix': '사우디아라비아 그랑프리',
+      'Miami Grand Prix': '마이애미 그랑프리',
+      'Emilia Romagna Grand Prix': '에밀리아 로마냐 그랑프리',
+      'Monaco Grand Prix': '모나코 그랑프리',
+      'Spanish Grand Prix': '스페인 그랑프리',
+      'Canadian Grand Prix': '캐나다 그랑프리',
+      'Austrian Grand Prix': '오스트리아 그랑프리',
+      'British Grand Prix': '영국 그랑프리',
+      'Belgian Grand Prix': '벨기에 그랑프리',
+      'Hungarian Grand Prix': '헝가리 그랑프리',
+      'Dutch Grand Prix': '네덜란드 그랑프리',
+      'Italian Grand Prix': '이탈리아 그랑프리',
+      'Azerbaijan Grand Prix': '아제르바이잔 그랑프리',
+      'Singapore Grand Prix': '싱가포르 그랑프리',
+      'United States Grand Prix': '미국 그랑프리',
+      'Mexico City Grand Prix': '멕시코시티 그랑프리',
+      'São Paulo Grand Prix': '상파울루 그랑프리',
+      'Las Vegas Grand Prix': '라스베이거스 그랑프리',
+      'Qatar Grand Prix': '카타르 그랑프리',
+      'Abu Dhabi Grand Prix': '아부다비 그랑프리'
+    };
+
+    let allRaces = [];
+    let selectedRound = null;
+    let currentFilter = 'all';
+    let countdownTimer = null;
+
+    let currentRaceResults = [];
+    let currentQualiResults = [];
+    let currentResultTab = 'race';
+    let isCurrentRaceFinished = false;
+
+    function formatKST(dateStr, timeStr) {
+      if (!dateStr) return '일정 미정';
+      const d = new Date(`${dateStr}T${timeStr || '12:00:00Z'}`);
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const week = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+      const hour = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${month}.${day} (${week}) ${hour}:${min}`;
+    }
+
+    function getRaceDateObj(race) {
+      return new Date(`${race.date}T${race.time || '14:00:00Z'}`);
+    }
+
+    function isQualiCompleted(race, now = new Date()) {
+      if (getRaceDateObj(race) <= now) return true;
+      if (!race.Qualifying || !race.Qualifying.date) return false;
+      const qualiStart = new Date(`${race.Qualifying.date}T${race.Qualifying.time || '13:00:00Z'}`);
+      const qualiEndApprox = new Date(qualiStart.getTime() + 75 * 60 * 1000);
+      return now >= qualiEndApprox;
+    }
+
+    async function loadCalendar() {
+      const grid = document.getElementById('race-grid');
+      try {
+        const res = await fetch('https://api.jolpi.ca/ergast/f1/current.json');
+        if (!res.ok) throw new Error('캘린더 API 오류');
+
+        const data = await res.json();
+        allRaces = data.MRData.RaceTable.Races || [];
+
+        if (allRaces.length === 0) {
+          grid.innerHTML = '<p style="font-size: 14px; color: #555;">등록된 시즌 일정이 없습니다.</p>';
+          return;
+        }
+
+        const now = new Date();
+        const nextRace = allRaces.find(r => getRaceDateObj(r) > now) || allRaces[allRaces.length - 1];
+        selectRace(nextRace.round, false);
+        renderRaceGrid();
+      } catch (err) {
+        console.error('캘린더 로딩 오류:', err);
+        grid.innerHTML = '<p style="font-size: 14px; color: #E8002D;">F1 일정 API를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      }
+    }
+
+    async function selectRace(roundNum, shouldScroll = true) {
+      const race = allRaces.find(r => r.round === roundNum) || allRaces[0];
+      selectedRound = race.round;
+
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      const highlightPanel = document.getElementById('gp-highlight-panel');
+      highlightPanel.classList.remove('animate-switch');
+      void highlightPanel.offsetWidth;
+      highlightPanel.classList.add('animate-switch');
+
+      const now = new Date();
+      const raceDate = getRaceDateObj(race);
+      const isRaceDone = raceDate <= now;
+      const isQualiDone = isQualiCompleted(race, now);
+      isCurrentRaceFinished = isRaceDone;
+
+      const koTitle = GP_NAME_KO[race.raceName] || race.raceName;
+
+      document.getElementById('detail-round').textContent = `ROUND ${race.round}`;
+      const statusEl = document.getElementById('detail-status');
+      if (isRaceDone) {
+        statusEl.textContent = 'COMPLETED (종료)';
+        statusEl.style.backgroundColor = '#666';
+      } else if (isQualiDone) {
+        statusEl.textContent = 'QUALI COMPLETED (예선 종료 · 결선 대기)';
+        statusEl.style.backgroundColor = '#15803d';
+      } else {
+        statusEl.textContent = 'UPCOMING (예정)';
+        statusEl.style.backgroundColor = '#222';
+      }
+
+      document.getElementById('detail-title').textContent = `${koTitle} (${race.raceName})`;
+      document.getElementById('detail-circuit').textContent = `${race.Circuit.circuitName} · ${race.Circuit.Location.locality}, ${race.Circuit.Location.country}`;
+
+      const sessions = [];
+      if (race.FirstPractice) sessions.push({ name: 'Practice 1 (FP1)', time: formatKST(race.FirstPractice.date, race.FirstPractice.time) });
+      if (race.SprintQualifying) {
+        sessions.push({ name: 'Sprint Qualifying', time: formatKST(race.SprintQualifying.date, race.SprintQualifying.time) });
+        if (race.Sprint) sessions.push({ name: 'Sprint Race', time: formatKST(race.Sprint.date, race.Sprint.time) });
+      } else {
+        if (race.SecondPractice) sessions.push({ name: 'Practice 2 (FP2)', time: formatKST(race.SecondPractice.date, race.SecondPractice.time) });
+        if (race.ThirdPractice) sessions.push({ name: 'Practice 3 (FP3)', time: formatKST(race.ThirdPractice.date, race.ThirdPractice.time) });
+      }
+      if (race.Qualifying) sessions.push({ name: 'Qualifying (예선)', time: formatKST(race.Qualifying.date, race.Qualifying.time) });
+      sessions.push({ name: 'Grand Prix Race (결선)', time: formatKST(race.date, race.time), isMain: true });
+
+      document.getElementById('session-list').innerHTML = sessions.map(s => `
+        <div class="session-row ${s.isMain ? 'main-race' : ''}">
+          <span class="session-name">${s.name}</span>
+          <span class="session-time">${s.time}</span>
+        </div>
+      `).join('');
+
+      startCountdown(raceDate);
+      renderRaceGrid();
+
+      const resultsPanel = document.getElementById('results-panel');
+      if (isRaceDone || isQualiDone) {
+        resultsPanel.classList.add('visible');
+        document.getElementById('results-panel-title').textContent = isRaceDone
+          ? `ROUND ${race.round} · ${koTitle} 공식 결과`
+          : `ROUND ${race.round} · ${koTitle} 퀄리파잉 결과 (본 레이스 진행 전)`;
+
+        const defaultTab = isRaceDone ? 'race' : 'quali';
+        currentResultTab = defaultTab;
+        document.getElementById('tab-race').classList.toggle('active', defaultTab === 'race');
+        document.getElementById('tab-quali').classList.toggle('active', defaultTab === 'quali');
+
+        await loadRoundResults(race.round);
+      } else {
+        resultsPanel.classList.remove('visible');
+      }
+    }
+
+    async function loadRoundResults(roundNum) {
+      const container = document.getElementById('results-table-container');
+      container.innerHTML = '<p style="padding: 20px; font-size: 13px; color: #555;">레이스 및 퀄리파잉 결과를 불러오는 중...</p>';
+
+      try {
+        const [raceRes, qualiRes] = await Promise.all([
+          fetch(`https://api.jolpi.ca/ergast/f1/current/${roundNum}/results.json`),
+          fetch(`https://api.jolpi.ca/ergast/f1/current/${roundNum}/qualifying.json`)
+        ]);
+
+        const raceJson = await raceRes.json();
+        const qualiJson = await qualiRes.json();
+
+        currentRaceResults = raceJson.MRData.RaceTable.Races[0]?.Results || [];
+        currentQualiResults = qualiJson.MRData.RaceTable.Races[0]?.QualifyingResults || [];
+
+        if (currentRaceResults.length > 0 && !isCurrentRaceFinished) {
+          isCurrentRaceFinished = true;
+          currentResultTab = 'race';
+          document.getElementById('tab-race').classList.add('active');
+          document.getElementById('tab-quali').classList.remove('active');
+        }
+
+        renderResultTable();
+      } catch (err) {
+        console.error('경기 결과 로딩 오류:', err);
+        container.innerHTML = '<p style="padding: 20px; font-size: 13px; color: #E8002D;">경기 결과 데이터를 불러오지 못했습니다.</p>';
+      }
+    }
+
+    function switchResultTab(tabName) {
+      currentResultTab = tabName;
+      document.getElementById('tab-race').classList.toggle('active', tabName === 'race');
+      document.getElementById('tab-quali').classList.toggle('active', tabName === 'quali');
+      renderResultTable();
+    }
+
+    function renderResultTable() {
+      const container = document.getElementById('results-table-container');
+
+      if (currentResultTab === 'race') {
+        if (currentRaceResults.length === 0) {
+          container.innerHTML = `
+            <div style="padding: 28px 20px; text-align: center; color: #444; font-size: 13.5px; line-height: 1.6;">
+              <strong>본 레이스가 아직 진행되지 않았습니다.</strong><br/>
+              상단의 <strong>[퀄리파잉 결과 (Q1~Q3)]</strong> 탭에서 그리드 순위 및 예선 기록을 먼저 확인하실 수 있습니다.
+            </div>
+          `;
+          return;
+        }
+
+        const qualiPosMap = {};
+        currentQualiResults.forEach(q => {
+          qualiPosMap[q.Driver.driverId] = parseInt(q.position, 10);
+        });
+
+        const rowsHTML = currentRaceResults.map(item => {
+          const driverId = item.Driver.driverId;
+          const teamId = item.Constructor.constructorId;
+          const driverName = DRIVER_NAME_KO[driverId] || `${item.Driver.givenName} ${item.Driver.familyName}`;
+          const teamName = TEAM_NAME_KO[teamId] || item.Constructor.name;
+          const teamColor = TEAM_COLOR_MAP[teamId] || '#888';
+
+          const finalPos = parseInt(item.position, 10);
+          const gridPos = parseInt(item.grid, 10);
+          const qualiPos = qualiPosMap[driverId] || (gridPos > 0 ? gridPos : null);
+
+          let diffHTML = `<span class="diff-badge diff-same">-</span>`;
+          let qualiDisplay = qualiPos ? `P${qualiPos}` : 'PIT';
+
+          if (qualiPos && !isNaN(finalPos)) {
+            const diff = qualiPos - finalPos;
+            if (diff > 0) {
+              diffHTML = `<span class="diff-badge diff-up">▲ +${diff}</span>`;
+            } else if (diff < 0) {
+              diffHTML = `<span class="diff-badge diff-down">▼ ${diff}</span>`;
+            }
+          }
+
+          const timeOrStatus = item.Time ? item.Time.time : item.status;
+
+          return `
+            <tr>
+              <td class="pos-cell">${item.positionText}</td>
+              <td>
+                <div class="driver-cell">
+                  <span class="team-stripe" style="background-color: ${teamColor};"></span>
+                  <div>
+                    <div>${driverName}</div>
+                    <div class="team-sub">${teamName}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-weight: 700; color: #444;">${qualiDisplay}</td>
+              <td>${diffHTML}</td>
+              <td style="font-variant-numeric: tabular-nums;">${timeOrStatus}</td>
+              <td style="font-weight: 800;">+${item.points}pt</td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th style="text-align: center;">최종</th>
+                <th>드라이버 / 팀</th>
+                <th>퀄리파잉</th>
+                <th>순위 변동</th>
+                <th>기록 / 상태</th>
+                <th>포인트</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+        `;
+      } else {
+        if (currentQualiResults.length === 0) {
+          container.innerHTML = '<p style="padding: 20px; font-size: 13px; color: #555;">퀄리파잉 결과 데이터가 아직 공식 API에 등록되지 않았습니다. 잠시 후 다시 확인해 주세요.</p>';
+          return;
+        }
+
+        const rowsHTML = currentQualiResults.map(item => {
+          const driverId = item.Driver.driverId;
+          const teamId = item.Constructor.constructorId;
+          const driverName = DRIVER_NAME_KO[driverId] || `${item.Driver.givenName} ${item.Driver.familyName}`;
+          const teamName = TEAM_NAME_KO[teamId] || item.Constructor.name;
+          const teamColor = TEAM_COLOR_MAP[teamId] || '#888';
+
+          return `
+            <tr>
+              <td class="pos-cell">${item.position}</td>
+              <td>
+                <div class="driver-cell">
+                  <span class="team-stripe" style="background-color: ${teamColor};"></span>
+                  <div>
+                    <div>${driverName}</div>
+                    <div class="team-sub">${teamName}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-variant-numeric: tabular-nums;">${item.Q1 || '-'}</td>
+              <td style="font-variant-numeric: tabular-nums;">${item.Q2 || '-'}</td>
+              <td style="font-weight: 700; font-variant-numeric: tabular-nums;">${item.Q3 || '-'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th style="text-align: center;">그리드</th>
+                <th>드라이버 / 팀</th>
+                <th>Q1</th>
+                <th>Q2</th>
+                <th>Q3</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    function startCountdown(targetDate) {
+      if (countdownTimer) clearInterval(countdownTimer);
+
+      function update() {
+        const diff = targetDate - new Date();
+        if (diff <= 0) {
+          document.getElementById('cd-days').textContent = '00';
+          document.getElementById('cd-hours').textContent = '00';
+          document.getElementById('cd-mins').textContent = '00';
+          document.getElementById('cd-secs').textContent = '00';
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      }
+
+      update();
+      countdownTimer = setInterval(update, 1000);
+    }
+
+    function setFilter(filterType, btn) {
+      currentFilter = filterType;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRaceGrid();
+    }
+
+    function renderRaceGrid() {
+      const now = new Date();
+      const nextRaceObj = allRaces.find(r => getRaceDateObj(r) > now);
+
+      const filtered = allRaces.filter(race => {
+        const isCompleted = getRaceDateObj(race) <= now;
+        if (currentFilter === 'upcoming') return !isCompleted;
+        if (currentFilter === 'completed') return isCompleted;
+        return true;
+      });
+
+      const grid = document.getElementById('race-grid');
+      grid.innerHTML = filtered.map(race => {
+        const isRaceDone = getRaceDateObj(race) <= now;
+        const isQualiDone = isQualiCompleted(race, now);
+        const isNext = nextRaceObj && nextRaceObj.round === race.round;
+        const isSelected = selectedRound === race.round;
+        const koTitle = GP_NAME_KO[race.raceName] || race.raceName;
+
+        let tagHTML = `<span class="rc-tag">예정</span>`;
+        if (isRaceDone) {
+          tagHTML = `<span class="rc-tag done">결과 보기</span>`;
+        } else if (isQualiDone) {
+          tagHTML = `<span class="rc-tag quali-done">예선 결과</span>`;
+        } else if (isNext) {
+          tagHTML = `<span class="rc-tag next">NEXT</span>`;
+        }
+
+        return `
+          <div class="race-card ${isRaceDone ? 'completed' : ''} ${isSelected ? 'selected' : ''}" onclick="selectRace('${race.round}', true)">
+            <div>
+              <div class="rc-top">
+                <span class="rc-round">ROUND ${race.round}</span>
+                ${tagHTML}
+              </div>
+              <div class="rc-name" style="margin-top: 8px;">${koTitle}</div>
+              <div class="rc-circuit">${race.Circuit.circuitName}</div>
+            </div>
+            <div class="rc-bottom">
+              <span>결선 (KST)</span>
+              <span>${formatKST(race.date, race.time)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    loadCalendar();
+  </script>
+</body>
+</html>

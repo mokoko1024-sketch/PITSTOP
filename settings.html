@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PITSTOP - Settings & Profile</title>
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    main {
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 24px;
+      align-items: start;
+      animation: settingsPageFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes settingsPageFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 26px 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      width: 100%;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #C6C6C6;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111;
+      letter-spacing: 0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .db-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background-color: #16a34a;
+      color: #FFF;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .db-badge.offline {
+      background-color: #666;
+    }
+
+    .btn-logout {
+      background-color: #DC2626;
+      color: #FFF;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+      transition: background-color 0.15s, transform 0.15s;
+    }
+
+    .btn-logout:hover {
+      background-color: #B91C1C;
+      transform: translateY(-1px);
+    }
+
+    .btn-logout.login-mode {
+      background-color: var(--team-primary);
+    }
+
+    .btn-logout.login-mode:hover {
+      background-color: var(--team-primary);
+      opacity: 0.9;
+    }
+
+    .profile-hero {
+      background-color: var(--team-header-bg);
+      color: #FFF;
+      border-radius: 6px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      border-left: 5px solid var(--team-primary);
+      transition: background-color 0.25s, border-color 0.25s;
+    }
+
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--team-primary);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hero-nick {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .hero-email {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-team-pill {
+      display: inline-block;
+      background-color: var(--team-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      max-width: 100%;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #222;
+    }
+
+    .form-input {
+      width: 100%;
+      background-color: #ECECEC;
+      border: 1.5px solid transparent;
+      border-radius: 4px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #111;
+      outline: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .form-input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--team-primary);
+    }
+
+    .form-input[readonly] {
+      color: #555;
+      cursor: not-allowed;
+    }
+
+    .toggle-row {
+      background-color: #ECECEC;
+      padding: 12px 14px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--team-primary);
+      cursor: pointer;
+    }
+
+    .btn-save {
+      width: 100%;
+      background-color: var(--team-primary);
+      color: #FFF;
+      border: none;
+      border-radius: 4px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-save:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .save-feedback {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      color: #15803d;
+      min-height: 18px;
+    }
+
+    .theme-desc {
+      font-size: 13px;
+      color: #444;
+      line-height: 1.55;
+      margin-bottom: 18px;
+      word-break: keep-all;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .theme-card {
+      background-color: #ECECEC;
+      border: 2px solid transparent;
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.15s, border-color 0.15s;
+      min-width: 0;
+    }
+
+    .theme-card:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    .theme-card.active {
+      background-color: #FFFFFF;
+      border-color: var(--team-primary);
+    }
+
+    .theme-card.default-f1-card {
+      grid-column: 1 / -1;
+      background-color: #E4E4E4;
+    }
+
+    .theme-card.default-f1-card.active {
+      background-color: #FFFFFF;
+    }
+
+    .tc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .color-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .tc-names {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .tc-ko {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tc-en {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .active-pill {
+      background-color: var(--team-primary);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    /* =========================================================
+       태블릿 & 모바일 반응형 통합 미디어쿼리
+       ========================================================= */
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        margin: 20px auto 48px;
+        padding: 0 14px;
+      }
+
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .panel {
+        padding: 18px 16px;
+      }
+
+      /* 상단 MEMBER PROFILE 타이틀 아래에 상태 배지와 로그인/로그아웃 버튼을 좌우 정렬 */
+      .panel-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .header-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      /* 프로필 카드 모바일 여백 및 텍스트 줄바꿈 최적화 */
+      .profile-hero {
+        padding: 16px 14px;
+        gap: 12px;
+      }
+
+      .avatar-circle {
+        width: 48px;
+        height: 48px;
+        font-size: 17px;
+      }
+
+      .hero-nick {
+        font-size: 16px;
+      }
+
+      .hero-team-pill {
+        white-space: normal;
+        line-height: 1.35;
+        border-radius: 6px;
+      }
+
+      /* 모바일 브라우저 입력창 포커스 시 자동 확대 방지 */
+      .form-input {
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header></header>
+
+  <main>
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">MEMBER PROFILE</h2>
+        <div class="header-actions">
+          <span class="db-badge" id="db-status-badge">SUPABASE CONNECTED</span>
+          <button type="button" class="btn-logout" id="btn-auth-action" onclick="handleAuthAction()">로그아웃</button>
+        </div>
+      </div>
+
+      <div class="profile-hero">
+        <div class="avatar-circle" id="hero-avatar">F1</div>
+        <div class="hero-info">
+          <div class="hero-nick" id="hero-nickname">GUEST</div>
+          <div class="hero-email" id="hero-email">guest@pitstop.kr</div>
+          <span class="hero-team-pill" id="hero-team-label">Formula 1 기본 테마 (응원 팀 미지정)</span>
+        </div>
+      </div>
+
+      <form id="profile-form" onsubmit="handleSaveSettings(event)">
+        <div class="form-group">
+          <label class="form-label" for="input-user-id">회원 ID</label>
+          <input type="text" id="input-user-id" class="form-input" readonly />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-password">비밀번호 변경 (변경 시에만 입력)</label>
+          <input type="password" id="input-password" class="form-input" placeholder="기존 비밀번호 유지 시 비워두세요" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-nickname">닉네임</label>
+          <input type="text" id="input-nickname" class="form-input" required oninput="updateHeroPreview()" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-email">이메일</label>
+          <input type="email" id="input-email" class="form-input" required oninput="updateHeroPreview()" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-fav-driver">응원하는 드라이버</label>
+          <input type="text" id="input-fav-driver" class="form-input" placeholder="예: 샤를 르클레르 (선택 사항)" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-bio">한 줄 소개</label>
+          <input type="text" id="input-bio" class="form-input" placeholder="나만의 F1 한 줄 소개" />
+        </div>
+
+        <div class="toggle-row">
+          <span>결선 레이스 시작 전 KST 알림 받기</span>
+          <input type="checkbox" id="input-notify" checked />
+        </div>
+
+        <button type="submit" class="btn-save">프로필 및 선호 팀 테마 저장하기</button>
+        <div class="save-feedback" id="save-feedback"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">FAVORITE TEAM THEME (선호 팀 테마 설정)</h2>
+        <span style="font-size: 12px; font-weight: 700; color: #555;">선택 시 즉시 테마 미리보기</span>
+      </div>
+
+      <p class="theme-desc">
+        응원하는 F1 컨스트럭터를 선택하면 상단 내비게이션과 포인트 컬러가 해당 팀의 공식 리버리 테마로 즉시 전환됩니다. 특정 응원 팀이 없다면 <strong>Formula 1 기본 테마</strong>를 선택하실 수 있습니다.
+      </p>
+
+      <div class="theme-grid" id="theme-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    renderGlobalHeader('settings');
+
+    const SUPABASE_URL = window.SUPABASE_URL || '';
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || '';
+    let supabaseClient = null;
+
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    let selectedTeamId = getSavedTeamId();
+
+    function isLoggedInUser(userId) {
+      return Boolean(userId && userId !== 'guest_f1');
+    }
+
+    function updateAuthButtonState(userId) {
+      const authBtn = document.getElementById('btn-auth-action');
+      if (!authBtn) return;
+
+      if (isLoggedInUser(userId)) {
+        authBtn.textContent = '로그아웃';
+        authBtn.classList.remove('login-mode');
+      } else {
+        authBtn.textContent = '로그인';
+        authBtn.classList.add('login-mode');
+      }
+    }
+
+    async function initSettingsPage() {
+      const storedUserId = localStorage.getItem('pitstop_user_id');
+      const userId = isLoggedInUser(storedUserId) ? storedUserId : 'guest_f1';
+
+      const dbBadge = document.getElementById('db-status-badge');
+      if (!supabaseClient) {
+        dbBadge.textContent = 'LOCAL STORAGE MODE';
+        dbBadge.classList.add('offline');
+      }
+
+      updateAuthButtonState(userId);
+
+      if (isLoggedInUser(userId)) {
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient
+              .from('users')
+              .select('*')
+              .eq('user_id', userId)
+              .maybeSingle();
+
+            if (!error && data) {
+              const validTeam = F1_TEAM_THEMES[data.favorite_team] ? data.favorite_team : selectedTeamId;
+              selectedTeamId = validTeam;
+
+              localStorage.setItem('pitstop_user_nickname', data.nickname || userId);
+              localStorage.setItem('pitstop_user_email', data.email || '');
+              localStorage.setItem('pitstop_fav_driver', data.favorite_driver || '');
+              localStorage.setItem('pitstop_user_bio', data.bio || '');
+              localStorage.setItem('pitstop_race_notify', String(data.race_notify !== false));
+              localStorage.setItem('pitstop_team_theme', validTeam);
+
+              applyTeamTheme(validTeam);
+              renderGlobalHeader('settings');
+            }
+          } catch (err) {
+            console.error('프로필 동기화 오류:', err);
+          }
+        }
+      } else {
+        selectedTeamId = 'f1_default';
+        localStorage.setItem('pitstop_team_theme', 'f1_default');
+        applyTeamTheme('f1_default');
+        renderGlobalHeader('settings');
+      }
+
+      const nickname = isLoggedInUser(userId)
+        ? (localStorage.getItem('pitstop_user_nickname') || userId)
+        : (localStorage.getItem('pitstop_user_nickname') || 'GUEST');
+      const email = isLoggedInUser(userId)
+        ? (localStorage.getItem('pitstop_user_email') || '')
+        : (localStorage.getItem('pitstop_user_email') || 'guest@pitstop.kr');
+      const favDriver = localStorage.getItem('pitstop_fav_driver') || '';
+      const bio = localStorage.getItem('pitstop_user_bio') || '';
+      const notify = localStorage.getItem('pitstop_race_notify') !== 'false';
+
+      document.getElementById('input-user-id').value = userId;
+      document.getElementById('input-nickname').value = nickname;
+      document.getElementById('input-email').value = email;
+      document.getElementById('input-fav-driver').value = favDriver;
+      document.getElementById('input-bio').value = bio;
+      document.getElementById('input-notify').checked = notify;
+
+      updateHeroPreview();
+      renderThemeCards();
+    }
+
+    function updateHeroPreview() {
+      const nick = document.getElementById('input-nickname').value.trim() || 'GUEST';
+      const email = document.getElementById('input-email').value.trim() || 'guest@pitstop.kr';
+      const theme = F1_TEAM_THEMES[selectedTeamId] || F1_TEAM_THEMES.f1_default;
+
+      document.getElementById('hero-avatar').textContent = nick.slice(0, 2).toUpperCase();
+      document.getElementById('hero-nickname').textContent = nick;
+      document.getElementById('hero-email').textContent = email;
+      document.getElementById('hero-team-label').textContent =
+        theme.id === 'f1_default'
+          ? 'Formula 1 기본 테마 (응원 팀 미지정)'
+          : `${theme.nameKo} (${theme.nameEn})`;
+    }
+
+    function selectThemePreview(teamId) {
+      selectedTeamId = F1_TEAM_THEMES[teamId] ? teamId : 'f1_default';
+      applyTeamTheme(selectedTeamId);
+      updateHeroPreview();
+      renderThemeCards();
+    }
+
+    function renderThemeCards() {
+      const grid = document.getElementById('theme-grid');
+      const themes = Object.values(F1_TEAM_THEMES);
+
+      grid.innerHTML = themes.map(theme => {
+        const isActive = theme.id === selectedTeamId;
+        const isDefault = theme.id === 'f1_default';
+        const orbStyle = `background: linear-gradient(135deg, ${theme.primary} 55%, ${theme.secondary} 55%);`;
+
+        return `
+          <div class="theme-card ${isDefault ? 'default-f1-card' : ''} ${isActive ? 'active' : ''}" onclick="selectThemePreview('${theme.id}')">
+            <div class="tc-left">
+              <span class="color-orb" style="${orbStyle}"></span>
+              <div class="tc-names">
+                <span class="tc-ko">${theme.nameKo} ${isDefault ? '(응원하는 팀 없음)' : ''}</span>
+                <span class="tc-en">${theme.nameEn}</span>
+              </div>
+            </div>
+            ${isActive ? '<span class="active-pill">적용 중</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      const feedbackEl = document.getElementById('save-feedback');
+
+      const userId = document.getElementById('input-user-id').value.trim();
+      const newPassword = document.getElementById('input-password').value.trim();
+      const nickname = document.getElementById('input-nickname').value.trim();
+      const email = document.getElementById('input-email').value.trim();
+      const favDriver = document.getElementById('input-fav-driver').value.trim();
+      const bio = document.getElementById('input-bio').value.trim();
+      const notify = document.getElementById('input-notify').checked;
+
+      localStorage.setItem('pitstop_user_nickname', nickname);
+      localStorage.setItem('pitstop_user_email', email);
+      localStorage.setItem('pitstop_fav_driver', favDriver);
+      localStorage.setItem('pitstop_user_bio', bio);
+      localStorage.setItem('pitstop_race_notify', String(notify));
+      localStorage.setItem('pitstop_team_theme', selectedTeamId);
+
+      applyTeamTheme(selectedTeamId);
+      renderGlobalHeader('settings');
+
+      if (supabaseClient && isLoggedInUser(userId)) {
+        try {
+          const updatePayload = {
+            nickname,
+            email,
+            favorite_team: selectedTeamId,
+            favorite_driver: favDriver,
+            bio,
+            race_notify: notify
+          };
+          if (newPassword) {
+            updatePayload.password = newPassword;
+          }
+
+          const { error } = await supabaseClient
+            .from('users')
+            .update(updatePayload)
+            .eq('user_id', userId);
+
+          if (error) throw error;
+          feedbackEl.style.color = '#15803d';
+          feedbackEl.textContent = '✓ Supabase DB 및 브라우저 테마 설정이 성공적으로 저장되었습니다.';
+        } catch (err) {
+          console.error('Supabase 저장 오류:', err);
+          feedbackEl.style.color = '#b45309';
+          feedbackEl.textContent = '로컬 테마는 적용되었으나 DB 동기화 중 오류가 발생했습니다.';
+        }
+      } else {
+        feedbackEl.style.color = '#15803d';
+        feedbackEl.textContent = '✓ 게스트 브라우저 설정 및 선택한 테마가 저장되었습니다.';
+      }
+
+      document.getElementById('input-password').value = '';
+    }
+
+    function clearAllPitstopSession() {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('pitstop_')) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(key => localStorage.removeItem(key));
+      applyTeamTheme('f1_default');
+    }
+
+    function handleAuthAction() {
+      const currentUserId = document.getElementById('input-user-id').value.trim();
+
+      if (isLoggedInUser(currentUserId)) {
+        if (!confirm('로그아웃 하시겠습니까?')) return;
+        clearAllPitstopSession();
+        window.location.href = './login.html';
+      } else {
+        window.location.href = './login.html';
+      }
+    }
+
+    initSettingsPage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PITSTOP - Driver</title>
+  <link rel="stylesheet" href="./common.css" />
+  <script src="./common.js"></script>
+  <style>
+    main {
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 20px;
+      animation: driverPageFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes driverPageFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 상단 팀 전환 바 */
+    .team-selector-bar {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .team-selector-bar::-webkit-scrollbar {
+      height: 5px;
+    }
+    .team-selector-bar::-webkit-scrollbar-thumb {
+      background-color: #BDBDBD;
+      border-radius: 999px;
+    }
+
+    .team-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: #ECECEC;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #222;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s, transform 0.15s;
+    }
+
+    .team-pill-btn:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .team-pill-btn.active {
+      background-color: #111111;
+      color: #FFFFFF;
+    }
+
+    .pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 현재 선택된 팀 헤더 배너 */
+    .selected-team-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .selected-team-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #111;
+    }
+    .scroll-hint {
+      font-size: 12px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    .driver-scroll-box {
+      background-color: #D9D9D9;
+      border-radius: 6px;
+      height: 620px;
+      overflow-y: auto;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      scroll-behavior: smooth;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .driver-scroll-box::-webkit-scrollbar { width: 10px; }
+    .driver-scroll-box::-webkit-scrollbar-track { background: #D9D9D9; border-radius: 0 6px 6px 0; }
+    .driver-scroll-box::-webkit-scrollbar-thumb { background-color: #BDBDBD; border-radius: 9999px; border: 2px solid #D9D9D9; }
+    .driver-scroll-box::-webkit-scrollbar-thumb:hover { background-color: #9E9E9E; }
+
+    .driver-card {
+      background-color: #E2E2E2;
+      border-radius: 6px;
+      padding: 40px 44px;
+      min-height: 540px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .driver-card.animate-in {
+      animation: cardFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .driver-card.delay-second {
+      animation-delay: 0.14s;
+    }
+
+    @keyframes cardFadeUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .driver-info-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 20px;
+    }
+
+    .driver-role-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .role-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background-color: #111;
+      color: #FFF;
+    }
+    .driver-en-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .driver-name-header {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .driver-ko-name {
+      font-size: 34px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.2;
+    }
+    .driver-number {
+      font-size: 32px;
+      font-weight: 900;
+      font-style: italic;
+      opacity: 0.85;
+    }
+
+    .driver-narrative {
+      background-color: rgba(255, 255, 255, 0.65);
+      border-left: 4px solid #111;
+      padding: 12px 16px;
+      border-radius: 0 4px 4px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .driver-desc {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #222;
+      word-break: keep-all;
+    }
+
+    .driver-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      background-color: rgba(255, 255, 255, 0.72);
+      padding: 14px 18px;
+      border-radius: 4px;
+    }
+    .spec-item { display: flex; flex-direction: column; }
+    .spec-label { font-size: 11px; color: #666; font-weight: 600; }
+    .spec-value { font-size: 14px; font-weight: 800; color: #111; margin-top: 2px; }
+
+    .driver-photo-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #ECECEC;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+    .driver-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.5s ease;
+    }
+    .driver-card:hover .driver-photo-box img {
+      transform: scale(1.03);
+    }
+    .photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #666;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .driver-scroll-box { height: auto; padding: 20px; }
+      .driver-card { grid-template-columns: 1fr; padding: 28px 24px; min-height: auto; }
+      .driver-photo-box { max-width: 360px; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header></header>
+
+  <main>
+    <!-- 상단 팀 전환 바 -->
+    <nav class="team-selector-bar" id="driver-team-bar" aria-label="F1 팀 선택"></nav>
+
+    <div class="selected-team-bar">
+      <div class="selected-team-title">
+        <span id="current-team-dot" style="width: 12px; height: 12px; border-radius: 50%; display: inline-block;"></span>
+        <span id="current-team-label">스쿠데리아 페라리 (Scuderia Ferrari HP)</span>
+      </div>
+      <span class="scroll-hint">↓ 아래로 스크롤하여 세컨드 드라이버 프로필 확인</span>
+    </div>
+
+    <section class="driver-scroll-box" id="driver-scroll-box"></section>
+  </main>
+
+  <script>
+    renderGlobalHeader('driver');
+
+    const TEAM_DRIVER_DATA = {
+      ferrari: {
+        shortName: '페라리',
+        koName: '스쿠데리아 페라리',
+        enName: 'Scuderia Ferrari HP',
+        color: '#E8002D',
+        firstDriver: {
+          id: 'leclerc',
+          role: '1ST DRIVER',
+          number: '#16',
+          koName: '샤를 르클레르',
+          enName: 'Charles Leclerc',
+          nationality: '모나코',
+          birth: '1997.10.16',
+          championships: '0회',
+          narrative: '"마라넬로가 선택한 성골 에이스, 한계 없는 원랩 스피드의 지배자"',
+          desc: '페라리 드라이버 아카데미 출신으로 2019년 페라리 정식 시트를 차지한 이후 팀의 중심을 지켜온 에이스입니다. 압도적인 예선 퀄리파잉 속도와 정교한 브레이킹으로 모나코 홈 그랑프리 우승을 비롯해 수많은 명승부를 만들어냈습니다.',
+          photo: './images/drivers/leclerc.jpg'
+        },
+        secondDriver: {
+          id: 'hamilton',
+          role: '2ND DRIVER',
+          number: '#44',
+          koName: '루이스 해밀턴',
+          enName: 'Lewis Hamilton',
+          nationality: '영국',
+          birth: '1985.01.07',
+          championships: '7회',
+          narrative: '"F1 역사상 최다승·최다 폴 포지션에 빛나는 살아있는 전설의 붉은 도전"',
+          desc: '월드 챔피언십 7회 우승에 빛나는 F1의 아이콘입니다. 메르세데스에서의 영광을 뒤로하고 페라리의 붉은 레이싱 슈트를 입으며 커리어의 마지막이자 가장 극적인 챕터를 써 내려가고 있습니다.',
+          photo: './images/drivers/hamilton.jpg'
+        }
+      },
+      mercedes: {
+        shortName: '메르세데스',
+        koName: '메르세데스-AMG 페트로나스',
+        enName: 'Mercedes-AMG Petronas F1 Team',
+        color: '#00A19B',
+        firstDriver: {
+          id: 'russell',
+          role: '1ST DRIVER',
+          number: '#63',
+          koName: '조지 러셀',
+          enName: 'George Russell',
+          nationality: '영국',
+          birth: '1998.02.15',
+          championships: '0회',
+          narrative: '"완벽한 일관성과 날카로운 레이스 운영으로 실버 애로우를 이끄는 리더"',
+          desc: '윌리엄스에서 실력을 입증한 뒤 메르세데스에 합류해 팀의 새로운 1번 드라이버로 자리매김했습니다. 어떤 상황에서도 흔들리지 않는 페이스와 전략적 판단력이 강점입니다.',
+          photo: './images/drivers/russell.jpg'
+        },
+        secondDriver: {
+          id: 'antonelli',
+          role: '2ND DRIVER',
+          number: '#12',
+          koName: '안드레아 키미 안토넬리',
+          enName: 'Andrea Kimi Antonelli',
+          nationality: '이탈리아',
+          birth: '2006.08.25',
+          championships: '0회',
+          narrative: '"메르세데스가 직접 키워낸 차세대 슈퍼 루키, 새로운 시대의 천재"',
+          desc: '주니어 포뮬러 무대를 휩쓸며 메르세데스의 전폭적인 지원 속에 F1에 입성한 이탈리아의 초신성입니다. 폭발적인 스피드와 대담한 추월 능력으로 차세대 챔피언 후보로 꼽힙니다.',
+          photo: './images/drivers/antonelli.jpg'
+        }
+      },
+      red_bull: {
+        shortName: '레드불',
+        koName: '오라클 레드불 레이싱',
+        enName: 'Oracle Red Bull Racing',
+        color: '#3671C6',
+        firstDriver: {
+          id: 'max_verstappen',
+          role: '1ST DRIVER',
+          number: '#3',
+          koName: '막스 베르스타펜',
+          enName: 'Max Verstappen',
+          nationality: '네덜란드',
+          birth: '1997.09.30',
+          championships: '4회',
+          narrative: '"타협 없는 공격성과 기계 같은 정밀함으로 트랙을 압도하는 절대 강자"',
+          desc: '역대 최연소 F1 데뷔와 최연소 우승 기록을 갈아치운 현대 F1 최고의 드라이버입니다. 비가 오는 악천후나 불리한 그리드에서도 완벽한 레이스 페이스로 승리를 쟁취합니다.',
+          photo: './images/drivers/verstappen.jpg'
+        },
+        secondDriver: {
+          id: 'hadjar',
+          role: '2ND DRIVER',
+          number: '#6',
+          koName: '아이작 하자르',
+          enName: 'Isack Hadjar',
+          nationality: '프랑스',
+          birth: '2004.09.28',
+          championships: '0회',
+          narrative: '"치열한 경쟁을 뚫고 레드불 1군 시트를 쟁취한 프랑스 신성"',
+          desc: '레이싱 불스에서 압도적인 퍼포먼스와 포디움 경쟁력을 증명하며 레드불 1군으로 전격 승격한 드라이버입니다. 거침없는 예선 속도와 과감한 휠투휠 배틀이 강점입니다.',
+          photo: './images/drivers/hadjar.jpg'
+        }
+      },
+      mclaren: {
+        shortName: '맥라렌',
+        koName: '맥라렌 F1 팀',
+        enName: 'McLaren Formula 1 Team',
+        color: '#FF8000',
+        firstDriver: {
+          id: 'norris',
+          role: '1ST DRIVER',
+          number: '#1',
+          koName: '랜도 노리스',
+          enName: 'Lando Norris',
+          nationality: '영국',
+          birth: '1999.11.13',
+          championships: '1회',
+          narrative: '"맥라렌의 암흑기부터 정상 탈환까지 함께 걸어온 파파야 오렌지의 챔피언"',
+          desc: '맥라렌 주니어 출신으로 데뷔 이후 한 팀에서만 성장하며 팀과 함께 세계 정상에 오른 에이스입니다. 뛰어난 타이어 관리와 폭발적인 후반 페이스가 특징입니다.',
+          photo: './images/drivers/norris.jpg'
+        },
+        secondDriver: {
+          id: 'piastri',
+          role: '2ND DRIVER',
+          number: '#81',
+          koName: '오스카 피아스트리',
+          enName: 'Oscar Piastri',
+          nationality: '호주',
+          birth: '2001.04.06',
+          championships: '0회',
+          narrative: '"얼음처럼 차가운 냉정함과 과감한 결단력을 겸비한 승부사"',
+          desc: 'F3와 F2를 연속 제패하고 F1에 입성해 빠르게 그랑프리 우승자 반열에 오른 드라이버입니다. 압박감 속에서도 실수가 거의 없는 침착한 레이싱이 강점입니다.',
+          photo: './images/drivers/piastri.jpg'
+        }
+      },
+      aston_martin: {
+        shortName: '애스턴 마틴',
+        koName: '애스턴 마틴 아람코',
+        enName: 'Aston Martin Aramco F1 Team',
+        color: '#229971',
+        firstDriver: {
+          id: 'alonso',
+          role: '1ST DRIVER',
+          number: '#14',
+          koName: '페르난도 알론소',
+          enName: 'Fernando Alonso',
+          nationality: '스페인',
+          birth: '1981.07.29',
+          championships: '2회',
+          narrative: '"세월을 거스르는 투지와 천재적인 레이스 지능을 가진 영원한 투우사"',
+          desc: '40대를 넘긴 나이에도 현역 최정상급 반사신경과 수비·추월 능력을 보여주는 베테랑입니다. 레이스 전체의 흐름을 읽는 시야는 그리드 내 독보적입니다.',
+          photo: './images/drivers/alonso.jpg'
+        },
+        secondDriver: {
+          id: 'stroll',
+          role: '2ND DRIVER',
+          number: '#18',
+          koName: '랜스 스트롤',
+          enName: 'Lance Stroll',
+          nationality: '캐나다',
+          birth: '1998.10.29',
+          championships: '0회',
+          narrative: '"수중전과 혼전 속에서 번뜩이는 오프닝 랩 감각을 지닌 레이서"',
+          desc: '다수의 포디움과 폴 포지션 경험을 보유한 드라이버로, 스타트 직후 순위를 끌어올리는 능력과 젖은 노면에서의 주행 감각이 뛰어납니다.',
+          photo: './images/drivers/stroll.jpg'
+        }
+      },
+      rb: {
+        shortName: '레이싱 불스',
+        koName: '레이싱 불스',
+        enName: 'Visa Cash App Racing Bulls F1 Team',
+        color: '#6692FF',
+        firstDriver: {
+          id: 'lawson',
+          role: '1ST DRIVER',
+          number: '#30',
+          koName: '리암 로슨',
+          enName: 'Liam Lawson',
+          nationality: '뉴질랜드',
+          birth: '2002.02.11',
+          championships: '0회',
+          narrative: '"실전 감각과 노련미로 레이싱 불스의 중심을 잡는 에이스"',
+          desc: '레드불 1군 경험을 거친 뒤 레이싱 불스의 리더로 복귀해 팀의 개발과 포인트 사냥을 이끌고 있습니다. 거친 몸싸움을 마다하지 않는 투지 넘치는 레이싱이 돋보입니다.',
+          photo: './images/drivers/lawson.jpg'
+        },
+        secondDriver: {
+          id: 'lindblad',
+          role: '2ND DRIVER',
+          number: '#41',
+          koName: '아비드 린드블라드',
+          enName: 'Arvid Lindblad',
+          nationality: '영국',
+          birth: '2007.08.08',
+          championships: '0회',
+          narrative: '"레드불 주니어 프로그램이 배출한 가장 어린 차세대 슈퍼 루키"',
+          desc: '주니어 카테고리에서 압도적인 우승 행진을 펼치며 초고속으로 F1 시트를 꿰찬 영국의 천재 신예입니다. 대담한 코너링과 폭발적인 스피드로 2026 그리드의 다크호스로 주목받고 있습니다.',
+          photo: './images/drivers/lindblad.jpg'
+        }
+      },
+      audi: {
+        shortName: '아우디',
+        koName: '아우디 F1 팀',
+        enName: 'Audi F1 Team',
+        color: '#F50537',
+        firstDriver: {
+          id: 'hulkenberg',
+          role: '1ST DRIVER',
+          number: '#27',
+          koName: '니코 휠켄베르크',
+          enName: 'Nico Hulkenberg',
+          nationality: '독일',
+          birth: '1987.08.19',
+          championships: '0회',
+          narrative: '"독일 워크스 팀의 개발 방향을 이끄는 노련한 베테랑의 품격"',
+          desc: '200경기 이상의 F1 출전 경험을 보유한 베테랑으로, 뛰어난 피드백 능력과 안정적인 예선 퍼포먼스를 바탕으로 아우디 프로젝트의 기둥 역할을 맡고 있습니다.',
+          photo: './images/drivers/hulkenberg.jpg'
+        },
+        secondDriver: {
+          id: 'bortoleto',
+          role: '2ND DRIVER',
+          number: '#5',
+          koName: '가브리엘 보르톨레토',
+          enName: 'Gabriel Bortoleto',
+          nationality: '브라질',
+          birth: '2004.10.14',
+          championships: '0회',
+          narrative: '"브라질 모터스포츠의 부활을 알리는 F3·F2 백투백 챔피언"',
+          desc: 'F3와 F2를 연속으로 제패하며 브라질 팬들의 뜨거운 기대를 한 몸에 받고 F1에 입성한 신예입니다. 정교한 주행과 빠른 학습 능력이 강점입니다.',
+          photo: './images/drivers/bortoleto.jpg'
+        }
+      },
+      haas: {
+        shortName: '하스',
+        koName: '머니그램 하스 F1 팀',
+        enName: 'MoneyGram Haas F1 Team',
+        color: '#B6BABD',
+        firstDriver: {
+          id: 'ocon',
+          role: '1ST DRIVER',
+          number: '#31',
+          koName: '에스테반 오콘',
+          enName: 'Esteban Ocon',
+          nationality: '프랑스',
+          birth: '1996.09.17',
+          championships: '0회',
+          narrative: '"끈질긴 수비와 그랑프리 우승 경험을 겸비한 실전파 승부사"',
+          desc: '2021년 헝가리 그랑프리 우승을 비롯해 다수의 포디움을 기록한 실력파 드라이버입니다. 단 한 점의 포인트도 놓치지 않으려는 집요한 레이싱이 특징입니다.',
+          photo: './images/drivers/ocon.jpg'
+        },
+        secondDriver: {
+          id: 'bearman',
+          role: '2ND DRIVER',
+          number: '#87',
+          koName: '올리버 베어먼',
+          enName: 'Oliver Bearman',
+          nationality: '영국',
+          birth: '2005.05.08',
+          championships: '0회',
+          narrative: '"사우디 GP 데뷔전에서 전 세계를 놀라게 한 영국의 차세대 에이스"',
+          desc: '페라리 아카데미 출신으로 대체 출전 데뷔전에서 곧바로 포인트를 따내며 스타성을 입증했습니다. 대담한 코너 공략과 뛰어난 머신 제어력을 자랑합니다.',
+          photo: './images/drivers/bearman.jpg'
+        }
+      },
+      williams: {
+        shortName: '윌리엄스',
+        koName: '윌리엄스 레이싱',
+        enName: 'Williams Racing',
+        color: '#00A0DE',
+        firstDriver: {
+          id: 'sainz',
+          role: '1ST DRIVER',
+          number: '#55',
+          koName: '카를로스 사인츠',
+          enName: 'Carlos Sainz',
+          nationality: '스페인',
+          birth: '1994.09.01',
+          championships: '0회',
+          narrative: '"명가 재건을 위해 합류한 전략가이자 검증된 그랑프리 위너"',
+          desc: '맥라렌과 페라리를 거치며 다수의 우승과 포디움을 달성한 최정상급 드라이버입니다. 레이스 중 직접 전략을 설계할 만큼 냉철한 판단력과 개발 능력을 갖췄습니다.',
+          photo: './images/drivers/sainz.jpg'
+        },
+        secondDriver: {
+          id: 'albon',
+          role: '2ND DRIVER',
+          number: '#23',
+          koName: '알렉산더 알본',
+          enName: 'Alexander Albon',
+          nationality: '태국',
+          birth: '1996.03.23',
+          championships: '0회',
+          narrative: '"윌리엄스의 부활을 묵묵히 견인해 온 팀의 중심축"',
+          desc: '탁월한 타이어 관리 능력과 직선 방어력으로 불리한 조건에서도 포인트를 만들어내는 드라이버입니다. 팀에 대한 깊은 애정과 헌신으로 팬들의 사랑을 받고 있습니다.',
+          photo: './images/drivers/albon.jpg'
+        }
+      },
+      alpine: {
+        shortName: '알핀',
+        koName: 'BWT 알핀 F1 팀',
+        enName: 'BWT Alpine Formula One Team',
+        color: '#FF87BC',
+        firstDriver: {
+          id: 'gasly',
+          role: '1ST DRIVER',
+          number: '#10',
+          koName: '피에르 가슬리',
+          enName: 'Pierre Gasly',
+          nationality: '프랑스',
+          birth: '1996.02.07',
+          championships: '0회',
+          narrative: '"프랑스 자국 팀을 이끄는 몬차 그랑프리 우승자"',
+          desc: '2020년 이탈리아 GP 우승을 비롯해 위기 상황마다 빛나는 집중력을 발휘하는 드라이버입니다. 원랩 퀄리파잉 추출 능력과 깔끔한 추월 실력이 강점입니다.',
+          photo: './images/drivers/gasly.jpg'
+        },
+        secondDriver: {
+          id: 'colapinto',
+          role: '2ND DRIVER',
+          number: '#43',
+          koName: '프랑코 콜라핀토',
+          enName: 'Franco Colapinto',
+          nationality: '아르헨티나',
+          birth: '2003.05.27',
+          championships: '0회',
+          narrative: '"남미의 열정을 안고 알핀에 합류한 대담한 승부사"',
+          desc: '폭발적인 팬덤과 날카로운 주행 감각을 겸비한 아르헨티나 출신 드라이버로, 알핀에서 새로운 도약을 만들어가고 있습니다.',
+          photo: './images/drivers/colapinto.jpg'
+        }
+      },
+      cadillac: {
+        shortName: '캐딜락',
+        koName: '캐딜락 F1 팀',
+        enName: 'Cadillac Formula 1 Team',
+        color: '#C5A059',
+        firstDriver: {
+          id: 'bottas',
+          role: '1ST DRIVER',
+          number: '#77',
+          koName: '발테리 보타스',
+          enName: 'Valtteri Bottas',
+          nationality: '핀란드',
+          birth: '1989.08.28',
+          championships: '0회',
+          narrative: '"신생 팀의 첫 걸음에 완벽한 기준점을 제시하는 베테랑"',
+          desc: '그랑프리 10승과 60회 이상의 포디움을 기록한 베테랑으로, 신규 참가 팀인 캐딜락의 초기 머신 셋업과 데이터 축적에 핵심적인 역할을 수행합니다.',
+          photo: './images/drivers/bottas.jpg'
+        },
+        secondDriver: {
+          id: 'perez',
+          role: '2ND DRIVER',
+          number: '#11',
+          koName: '세르히오 페레즈',
+          enName: 'Sergio Perez',
+          nationality: '멕시코',
+          birth: '1990.01.26',
+          championships: '0회',
+          narrative: '"아메리카 대륙의 열광적인 지지를 받는 타이어 관리의 마법사"',
+          desc: '다수의 그랑프리 우승 경험과 뛰어난 타이어 수명 연장 능력을 갖춘 멕시코의 국민 영웅으로, 북미 기반의 캐딜락 F1 팀과 강력한 시너지를 냅니다.',
+          photo: './images/drivers/perez.jpg'
+        }
+      }
+    };
+
+    function renderDriverTeamBar(activeKey) {
+      const bar = document.getElementById('driver-team-bar');
+      bar.innerHTML = Object.entries(TEAM_DRIVER_DATA).map(([key, team]) => {
+        const isActive = key === activeKey;
+        return `
+          <button type="button" class="team-pill-btn ${isActive ? 'active' : ''}" onclick="changeDriverTeam('${key}')">
+            <span class="pill-dot" style="background-color: ${team.color};"></span>
+            <span>${team.shortName}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function changeDriverTeam(teamKey) {
+      window.location.hash = teamKey;
+      selectTeamDrivers(teamKey);
+    }
+
+    function createDriverCardHTML(driver, teamColor, isSecond) {
+      return `
+        <article class="driver-card ${isSecond ? 'delay-second' : ''}" id="${isSecond ? 'second-driver-card' : 'first-driver-card'}">
+          <div class="driver-info-col">
+            <div>
+              <div class="driver-role-row">
+                <span class="role-badge" style="background-color: ${teamColor};">${driver.role}</span>
+                <span class="driver-en-name">${driver.enName}</span>
+              </div>
+              <div class="driver-name-header">
+                <h2 class="driver-ko-name">${driver.koName}</h2>
+                <span class="driver-number" style="color: ${teamColor};">${driver.number}</span>
+              </div>
+            </div>
+
+            <div class="driver-narrative" style="border-left-color: ${teamColor};">
+              ${driver.narrative}
+            </div>
+
+            <p class="driver-desc">${driver.desc}</p>
+
+            <div class="driver-specs">
+              <div class="spec-item">
+                <span class="spec-label">NATIONALITY (국적)</span>
+                <span class="spec-value">${driver.nationality}</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">DATE OF BIRTH (생년월일)</span>
+                <span class="spec-value">${driver.birth}</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">WORLD TITLES (우승)</span>
+                <span class="spec-value">${driver.championships}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="driver-photo-box">
+            <img src="${driver.photo}" alt="${driver.koName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-placeholder" style="display: none;">
+              <span>사진</span>
+              <span style="font-size: 11px; color: #888;">(${driver.photo})</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function selectTeamDrivers(teamKey, scrollToSecond = false) {
+      const team = TEAM_DRIVER_DATA[teamKey] || TEAM_DRIVER_DATA.ferrari;
+      renderDriverTeamBar(teamKey);
+
+      document.getElementById('current-team-dot').style.backgroundColor = team.color;
+      document.getElementById('current-team-label').textContent = `${team.koName} (${team.enName})`;
+
+      const container = document.getElementById('driver-scroll-box');
+      container.innerHTML =
+        createDriverCardHTML(team.firstDriver, team.color, false) +
+        createDriverCardHTML(team.secondDriver, team.color, true);
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.driver-card').forEach(card => {
+          card.classList.add('animate-in');
+        });
+        if (scrollToSecond) {
+          const secondCard = document.getElementById('second-driver-card');
+          if (secondCard) container.scrollTop = secondCard.offsetTop - 24;
+        } else {
+          container.scrollTop = 0;
+        }
+      });
+    }
+
+    function syncDriversFromHash() {
+      const hashKey = window.location.hash.replace('#', '');
+      if (TEAM_DRIVER_DATA[hashKey]) {
+        selectTeamDrivers(hashKey, false);
+        return;
+      }
+
+      // index.html에서 드라이버 아이디(#hamilton 등)로 직접 넘어온 경우 해당 팀과 순번 자동 탐색
+      for (const [tKey, team] of Object.entries(TEAM_DRIVER_DATA)) {
+        if (team.firstDriver.id === hashKey) {
+          selectTeamDrivers(tKey, false);
+          return;
+        }
+        if (team.secondDriver.id === hashKey) {
+          selectTeamDrivers(tKey, true);
+          return;
+        }
+      }
+
+      const savedTeam = typeof getSavedTeamId === 'function' ? getSavedTeamId() : 'ferrari';
+      selectTeamDrivers(TEAM_DRIVER_DATA[savedTeam] ? savedTeam : 'ferrari', false);
+    }
+
+    window.addEventListener('hashchange', syncDriversFromHash);
+    syncDriversFromHash();
+  </script>
+</body>
+</html>
