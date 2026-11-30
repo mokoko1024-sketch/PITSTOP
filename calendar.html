@@ -85,6 +85,14 @@
       margin-bottom: 20px;
     }
 
+    /* 카운트다운 + 서킷 설명 바로가기 버튼 가로 배치 */
+    .countdown-action-row {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     .countdown-box {
       display: inline-flex;
       gap: 16px;
@@ -109,6 +117,35 @@
       font-weight: 700;
       color: #666;
       margin-top: 2px;
+    }
+
+    .circuit-intro-btn {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      background-color: #ECECEC;
+      color: #111;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .circuit-intro-btn:hover {
+      background-color: #FFFFFF;
+      transform: translateY(-2px);
+    }
+    .circuit-intro-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--team-primary);
+      letter-spacing: 0.5px;
+    }
+    .circuit-intro-main {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111;
     }
 
     .session-card {
@@ -431,23 +468,30 @@
         <h1 class="gp-title" id="detail-title">그랑프리 일정 불러오는 중...</h1>
         <p class="gp-circuit" id="detail-circuit">-</p>
 
-        <div class="countdown-box" id="countdown-box">
-          <div class="cd-unit">
-            <span class="cd-num" id="cd-days">00</span>
-            <span class="cd-label">DAYS</span>
+        <div class="countdown-action-row">
+          <div class="countdown-box" id="countdown-box">
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-days">00</span>
+              <span class="cd-label">DAYS</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-hours">00</span>
+              <span class="cd-label">HOURS</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-mins">00</span>
+              <span class="cd-label">MINS</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-secs">00</span>
+              <span class="cd-label">SECS</span>
+            </div>
           </div>
-          <div class="cd-unit">
-            <span class="cd-num" id="cd-hours">00</span>
-            <span class="cd-label">HOURS</span>
-          </div>
-          <div class="cd-unit">
-            <span class="cd-num" id="cd-mins">00</span>
-            <span class="cd-label">MINS</span>
-          </div>
-          <div class="cd-unit">
-            <span class="cd-num" id="cd-secs">00</span>
-            <span class="cd-label">SECS</span>
-          </div>
+
+          <a href="./circuit.html" class="circuit-intro-btn" id="detail-circuit-link">
+            <span class="circuit-intro-sub">CIRCUIT GUIDE</span>
+            <span class="circuit-intro-main">서킷 설명 보러가기 →</span>
+          </a>
         </div>
       </div>
 
@@ -575,6 +619,39 @@
       'Abu Dhabi Grand Prix': '아부다비 그랑프리'
     };
 
+    // Ergast circuitId -> circuit.html 해시 ID 매핑
+    const CIRCUIT_HASH_MAP = {
+      albert_park: 'albert_park',
+      shanghai: 'shanghai',
+      suzuka: 'suzuka',
+      bahrain: 'bahrain',
+      jeddah: 'jeddah',
+      miami: 'miami',
+      villeneuve: 'villeneuve',
+      monaco: 'monaco',
+      catalunya: 'barcelona',
+      barcelona: 'barcelona',
+      red_bull_ring: 'red_bull_ring',
+      silverstone: 'silverstone',
+      spa: 'spa',
+      hungaroring: 'hungaroring',
+      zandvoort: 'zandvoort',
+      monza: 'monza',
+      madring: 'madring',
+      madrid: 'madring',
+      baku: 'baku',
+      sepang: 'sepang',
+      marina_bay: 'singapore',
+      singapore: 'singapore',
+      americas: 'cota',
+      rodriguez: 'mexico',
+      interlagos: 'interlagos',
+      vegas: 'las_vegas',
+      losail: 'lusail',
+      lusail: 'lusail',
+      yas_marina: 'yas_marina'
+    };
+
     let allRaces = [];
     let selectedRound = null;
     let currentFilter = 'all';
@@ -668,6 +745,14 @@
 
       document.getElementById('detail-title').textContent = `${koTitle} (${race.raceName})`;
       document.getElementById('detail-circuit').textContent = `${race.Circuit.circuitName} · ${race.Circuit.Location.locality}, ${race.Circuit.Location.country}`;
+
+      // 서킷 설명 바로가기 링크 업데이트
+      const rawCircuitId = race.Circuit?.circuitId || '';
+      const mappedCircuitId = CIRCUIT_HASH_MAP[rawCircuitId] || rawCircuitId;
+      const circuitLinkEl = document.getElementById('detail-circuit-link');
+      if (circuitLinkEl) {
+        circuitLinkEl.href = mappedCircuitId ? `./circuit.html#${mappedCircuitId}` : './circuit.html';
+      }
 
       const sessions = [];
       if (race.FirstPractice) sessions.push({ name: 'Practice 1 (FP1)', time: formatKST(race.FirstPractice.date, race.FirstPractice.time) });
