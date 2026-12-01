@@ -85,14 +85,6 @@
       margin-bottom: 20px;
     }
 
-    /* 카운트다운 + 서킷 설명 바로가기 버튼 가로 배치 */
-    .countdown-action-row {
-      display: flex;
-      align-items: stretch;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
     .countdown-box {
       display: inline-flex;
       gap: 16px;
@@ -117,35 +109,6 @@
       font-weight: 700;
       color: #666;
       margin-top: 2px;
-    }
-
-    .circuit-intro-btn {
-      display: inline-flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 3px;
-      background-color: #ECECEC;
-      color: #111;
-      text-decoration: none;
-      padding: 12px 18px;
-      border-radius: 4px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .circuit-intro-btn:hover {
-      background-color: #FFFFFF;
-      transform: translateY(-2px);
-    }
-    .circuit-intro-sub {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--team-primary);
-      letter-spacing: 0.5px;
-    }
-    .circuit-intro-main {
-      font-size: 13px;
-      font-weight: 800;
-      color: #111;
     }
 
     .session-card {
@@ -266,6 +229,7 @@
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.4px;
+      white-space: nowrap;
     }
     table.result-table td {
       padding: 11px 16px;
@@ -278,8 +242,10 @@
 
     .pos-cell {
       font-weight: 800;
-      width: 60px;
+      width: 72px;
+      min-width: 72px;
       text-align: center;
+      white-space: nowrap;
     }
     .driver-cell {
       display: flex;
@@ -308,6 +274,7 @@
       padding: 3px 8px;
       border-radius: 4px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .diff-up {
       background-color: rgba(22, 163, 74, 0.14);
@@ -344,7 +311,9 @@
 
     .filter-group {
       display: flex;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .filter-btn {
       background-color: #ECECEC;
@@ -361,6 +330,25 @@
     .filter-btn.active {
       background-color: var(--team-header-bg);
       color: #FFF;
+    }
+    .sort-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: #ECECEC;
+      border: 1px solid #C8C0B4;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #222;
+      cursor: pointer;
+      margin-left: 2px;
+      transition: all 0.15s;
+    }
+    .sort-toggle-btn:hover {
+      background-color: #FFF;
+      border-color: var(--team-primary);
     }
 
     .race-grid {
@@ -468,30 +456,23 @@
         <h1 class="gp-title" id="detail-title">그랑프리 일정 불러오는 중...</h1>
         <p class="gp-circuit" id="detail-circuit">-</p>
 
-        <div class="countdown-action-row">
-          <div class="countdown-box" id="countdown-box">
-            <div class="cd-unit">
-              <span class="cd-num" id="cd-days">00</span>
-              <span class="cd-label">DAYS</span>
-            </div>
-            <div class="cd-unit">
-              <span class="cd-num" id="cd-hours">00</span>
-              <span class="cd-label">HOURS</span>
-            </div>
-            <div class="cd-unit">
-              <span class="cd-num" id="cd-mins">00</span>
-              <span class="cd-label">MINS</span>
-            </div>
-            <div class="cd-unit">
-              <span class="cd-num" id="cd-secs">00</span>
-              <span class="cd-label">SECS</span>
-            </div>
+        <div class="countdown-box" id="countdown-box">
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-days">00</span>
+            <span class="cd-label">DAYS</span>
           </div>
-
-          <a href="./circuit.html" class="circuit-intro-btn" id="detail-circuit-link">
-            <span class="circuit-intro-sub">CIRCUIT GUIDE</span>
-            <span class="circuit-intro-main">서킷 설명 보러가기 →</span>
-          </a>
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-hours">00</span>
+            <span class="cd-label">HOURS</span>
+          </div>
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-mins">00</span>
+            <span class="cd-label">MINS</span>
+          </div>
+          <div class="cd-unit">
+            <span class="cd-num" id="cd-secs">00</span>
+            <span class="cd-label">SECS</span>
+          </div>
         </div>
       </div>
 
@@ -525,6 +506,7 @@
           <button type="button" class="filter-btn active" onclick="setFilter('all', this)">전체 일정</button>
           <button type="button" class="filter-btn" onclick="setFilter('upcoming', this)">예정된 경기</button>
           <button type="button" class="filter-btn" onclick="setFilter('completed', this)">종료된 경기</button>
+          <button type="button" class="sort-toggle-btn" id="sort-toggle-btn" onclick="toggleSortOrder()" title="정렬 순서 전환">↑ 오름차순</button>
         </div>
       </div>
 
@@ -619,42 +601,10 @@
       'Abu Dhabi Grand Prix': '아부다비 그랑프리'
     };
 
-    // Ergast circuitId -> circuit.html 해시 ID 매핑
-    const CIRCUIT_HASH_MAP = {
-      albert_park: 'albert_park',
-      shanghai: 'shanghai',
-      suzuka: 'suzuka',
-      bahrain: 'bahrain',
-      jeddah: 'jeddah',
-      miami: 'miami',
-      villeneuve: 'villeneuve',
-      monaco: 'monaco',
-      catalunya: 'barcelona',
-      barcelona: 'barcelona',
-      red_bull_ring: 'red_bull_ring',
-      silverstone: 'silverstone',
-      spa: 'spa',
-      hungaroring: 'hungaroring',
-      zandvoort: 'zandvoort',
-      monza: 'monza',
-      madring: 'madring',
-      madrid: 'madring',
-      baku: 'baku',
-      sepang: 'sepang',
-      marina_bay: 'singapore',
-      singapore: 'singapore',
-      americas: 'cota',
-      rodriguez: 'mexico',
-      interlagos: 'interlagos',
-      vegas: 'las_vegas',
-      losail: 'lusail',
-      lusail: 'lusail',
-      yas_marina: 'yas_marina'
-    };
-
     let allRaces = [];
     let selectedRound = null;
     let currentFilter = 'all';
+    let currentSortOrder = 'asc';
     let countdownTimer = null;
 
     let currentRaceResults = [];
@@ -745,14 +695,6 @@
 
       document.getElementById('detail-title').textContent = `${koTitle} (${race.raceName})`;
       document.getElementById('detail-circuit').textContent = `${race.Circuit.circuitName} · ${race.Circuit.Location.locality}, ${race.Circuit.Location.country}`;
-
-      // 서킷 설명 바로가기 링크 업데이트
-      const rawCircuitId = race.Circuit?.circuitId || '';
-      const mappedCircuitId = CIRCUIT_HASH_MAP[rawCircuitId] || rawCircuitId;
-      const circuitLinkEl = document.getElementById('detail-circuit-link');
-      if (circuitLinkEl) {
-        circuitLinkEl.href = mappedCircuitId ? `./circuit.html#${mappedCircuitId}` : './circuit.html';
-      }
 
       const sessions = [];
       if (race.FirstPractice) sessions.push({ name: 'Practice 1 (FP1)', time: formatKST(race.FirstPractice.date, race.FirstPractice.time) });
@@ -911,51 +853,103 @@
           </table>
         `;
       } else {
-        if (currentQualiResults.length === 0) {
-          container.innerHTML = '<p style="padding: 20px; font-size: 13px; color: #555;">퀄리파잉 결과 데이터가 아직 공식 API에 등록되지 않았습니다. 잠시 후 다시 확인해 주세요.</p>';
+        if (currentQualiResults.length > 0) {
+          const rowsHTML = currentQualiResults.map(item => {
+            const driverId = item.Driver.driverId;
+            const teamId = item.Constructor.constructorId;
+            const driverName = DRIVER_NAME_KO[driverId] || `${item.Driver.givenName} ${item.Driver.familyName}`;
+            const teamName = TEAM_NAME_KO[teamId] || item.Constructor.name;
+            const teamColor = TEAM_COLOR_MAP[teamId] || '#888';
+
+            return `
+              <tr>
+                <td class="pos-cell">${item.position}</td>
+                <td>
+                  <div class="driver-cell">
+                    <span class="team-stripe" style="background-color: ${teamColor};"></span>
+                    <div>
+                      <div>${driverName}</div>
+                      <div class="team-sub">${teamName}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="font-variant-numeric: tabular-nums;">${item.Q1 || '-'}</td>
+                <td style="font-variant-numeric: tabular-nums;">${item.Q2 || '-'}</td>
+                <td style="font-weight: 700; font-variant-numeric: tabular-nums;">${item.Q3 || '-'}</td>
+              </tr>
+            `;
+          }).join('');
+
+          container.innerHTML = `
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th style="text-align: center;">그리드</th>
+                  <th>드라이버 / 팀</th>
+                  <th>Q1</th>
+                  <th>Q2</th>
+                  <th>Q3</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHTML}</tbody>
+            </table>
+          `;
           return;
         }
 
-        const rowsHTML = currentQualiResults.map(item => {
-          const driverId = item.Driver.driverId;
-          const teamId = item.Constructor.constructorId;
-          const driverName = DRIVER_NAME_KO[driverId] || `${item.Driver.givenName} ${item.Driver.familyName}`;
-          const teamName = TEAM_NAME_KO[teamId] || item.Constructor.name;
-          const teamColor = TEAM_COLOR_MAP[teamId] || '#888';
+        if (currentRaceResults.length > 0) {
+          const sortedByGrid = [...currentRaceResults].sort((a, b) => {
+            const gA = parseInt(a.grid, 10) || 999;
+            const gB = parseInt(b.grid, 10) || 999;
+            return gA - gB;
+          });
 
-          return `
-            <tr>
-              <td class="pos-cell">${item.position}</td>
-              <td>
-                <div class="driver-cell">
-                  <span class="team-stripe" style="background-color: ${teamColor};"></span>
-                  <div>
-                    <div>${driverName}</div>
-                    <div class="team-sub">${teamName}</div>
-                  </div>
-                </div>
-              </td>
-              <td style="font-variant-numeric: tabular-nums;">${item.Q1 || '-'}</td>
-              <td style="font-variant-numeric: tabular-nums;">${item.Q2 || '-'}</td>
-              <td style="font-weight: 700; font-variant-numeric: tabular-nums;">${item.Q3 || '-'}</td>
-            </tr>
-          `;
-        }).join('');
+          const rowsHTML = sortedByGrid.map((item, idx) => {
+            const driverId = item.Driver.driverId;
+            const teamId = item.Constructor.constructorId;
+            const driverName = DRIVER_NAME_KO[driverId] || `${item.Driver.givenName} ${item.Driver.familyName}`;
+            const teamName = TEAM_NAME_KO[teamId] || item.Constructor.name;
+            const teamColor = TEAM_COLOR_MAP[teamId] || '#888';
+            const gridNum = parseInt(item.grid, 10);
+            const gridLabel = gridNum > 0 ? gridNum : `PIT (${idx + 1})`;
 
-        container.innerHTML = `
-          <table class="result-table">
-            <thead>
+            return `
               <tr>
-                <th style="text-align: center;">그리드</th>
-                <th>드라이버 / 팀</th>
-                <th>Q1</th>
-                <th>Q2</th>
-                <th>Q3</th>
+                <td class="pos-cell">${gridLabel}</td>
+                <td>
+                  <div class="driver-cell">
+                    <span class="team-stripe" style="background-color: ${teamColor};"></span>
+                    <div>
+                      <div>${driverName}</div>
+                      <div class="team-sub">${teamName}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="color: #666;">-</td>
+                <td style="color: #666;">-</td>
+                <td style="font-weight: 700; color: #444;">출발 그리드 확정 (세부 랩타임 집계 대기)</td>
               </tr>
-            </thead>
-            <tbody>${rowsHTML}</tbody>
-          </table>
-        `;
+            `;
+          }).join('');
+
+          container.innerHTML = `
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th style="text-align: center;">그리드</th>
+                  <th>드라이버 / 팀</th>
+                  <th>Q1</th>
+                  <th>Q2</th>
+                  <th>Q3 / 상태</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHTML}</tbody>
+            </table>
+          `;
+          return;
+        }
+
+        container.innerHTML = '<p style="padding: 20px; font-size: 13px; color: #555;">퀄리파잉 결과 데이터가 아직 공식 API에 등록되지 않았습니다. 잠시 후 다시 확인해 주세요.</p>';
       }
     }
 
@@ -993,16 +987,31 @@
       renderRaceGrid();
     }
 
+    function toggleSortOrder() {
+      currentSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+      const btn = document.getElementById('sort-toggle-btn');
+      if (btn) {
+        btn.textContent = currentSortOrder === 'asc' ? '↑ 오름차순' : '↓ 내림차순';
+      }
+      renderRaceGrid();
+    }
+
     function renderRaceGrid() {
       const now = new Date();
       const nextRaceObj = allRaces.find(r => getRaceDateObj(r) > now);
 
-      const filtered = allRaces.filter(race => {
-        const isCompleted = getRaceDateObj(race) <= now;
-        if (currentFilter === 'upcoming') return !isCompleted;
-        if (currentFilter === 'completed') return isCompleted;
-        return true;
-      });
+      const filtered = allRaces
+        .filter(race => {
+          const isCompleted = getRaceDateObj(race) <= now;
+          if (currentFilter === 'upcoming') return !isCompleted;
+          if (currentFilter === 'completed') return isCompleted;
+          return true;
+        })
+        .sort((a, b) => {
+          const roundA = parseInt(a.round, 10);
+          const roundB = parseInt(b.round, 10);
+          return currentSortOrder === 'desc' ? roundB - roundA : roundA - roundB;
+        });
 
       const grid = document.getElementById('race-grid');
       grid.innerHTML = filtered.map(race => {

@@ -1,375 +1,347 @@
-/* =========================================================
-   PITSTOP Global Warm Tone Theme & Team Palette Variables
-   ========================================================= */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
 :root {
-  /* 팀 테마 기본값 (F1 공식) */
   --team-primary: #E10600;
   --team-secondary: #15151E;
   --team-header-bg: #15151E;
 
-  /* 웜톤 눈 보호 뉴트럴 팔레트 */
-  --warm-bg-page: #F5F2EB;       /* 페이지 전체 배경 (따뜻한 오프화이트) */
-  --warm-bg-panel: #EAE5DC;      /* 대형 섹션 컨테이너 (#D9D9D9 대체) */
-  --warm-bg-card: #F3EFE7;       /* 내부 카드·입력창 (#ECECEC, #E2E2E2 대체) */
-  --warm-bg-hover: #FAF8F3;      /* 호버 및 선택된 카드 상태 (#FFFFFF 대체) */
-  --warm-border: #DDD7CB;        /* 은은한 웜톤 경계선 */
-  --warm-text-main: #1C1917;     /* 부드러운 딥 차콜 본문 */
-  --warm-text-muted: #57534E;    /* 보조 설명 텍스트 */
+  --warm-bg-page: #F6F3EE;
+  --warm-bg-panel: #EAE4DA;
+  --warm-bg-card: #F5F1EA;
+  --warm-bg-card-alt: #EFEAE1;
+  --warm-bg-hover: #FCFBF8;
+  --warm-border: #D6CEC2;
+  --warm-text-main: #1F1C18;
+  --warm-text-sub: #5C554C;
 }
 
 * {
-  box-sizing: border-box;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
 html,
 body {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: clip;
-  -webkit-text-size-adjust: 100%;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  touch-action: pan-y;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
   background-color: var(--warm-bg-page) !important;
   color: var(--warm-text-main);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
 }
 
-/* =========================================================
-   Global Header & Navigation (스크롤 시 상단 고정)
-   ========================================================= */
+body.mobile-menu-open {
+  overflow: hidden !important;
+}
+
+header,
+main,
+footer,
+section,
+div {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   공통 상단 내비게이션 헤더
+========================================= */
 header {
+  width: 100% !important;
+  min-width: 0 !important;
   background-color: var(--team-header-bg);
-  color: #FAF8F3;
-  position: -webkit-sticky;
+  border-bottom: 3px solid var(--team-primary);
   position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
   z-index: 1000;
-  border-bottom: 3px solid var(--team-primary);
-  box-shadow: 0 2px 12px rgba(28, 25, 23, 0.14);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .header-inner {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
-  height: 60px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
 }
 
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: 1.2px;
-  color: #FAF8F3;
+  gap: 9px;
+  color: #FFFFFF;
   text-decoration: none;
+  font-size: 21px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 1.4px;
   flex-shrink: 0;
 }
 
 .logo-accent {
-  width: 10px;
+  width: 7px;
   height: 18px;
-  background-color: var(--team-primary);
   border-radius: 2px;
-  transform: skewX(-14deg);
+  background-color: var(--team-primary);
+  display: inline-block;
+  transform: skewX(-16deg);
+  box-shadow: 0 0 8px rgba(225, 6, 0, 0.45);
+  transition: background-color 0.25s ease;
 }
 
 .global-nav {
   display: flex;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.global-nav::-webkit-scrollbar {
-  display: none;
 }
 
 .nav-link {
-  color: rgba(250, 248, 243, 0.72);
+  color: rgba(255, 255, 255, 0.75);
   text-decoration: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.6px;
-  padding: 7px 11px;
+  padding: 8px 14px;
   border-radius: 4px;
   transition: color 0.15s ease, background-color 0.15s ease;
   white-space: nowrap;
 }
 
 .nav-link:hover {
-  color: #FAF8F3;
+  color: #FFFFFF;
   background-color: rgba(255, 255, 255, 0.08);
 }
 
 .nav-link.active {
   color: #FFFFFF;
   background-color: var(--team-primary);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .header-user-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   background-color: rgba(255, 255, 255, 0.1);
-  color: #FAF8F3;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
   text-decoration: none;
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 5px 12px;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  transition: background-color 0.15s ease;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   flex-shrink: 0;
 }
 
 .header-user-pill:hover {
   background-color: rgba(255, 255, 255, 0.18);
+  border-color: var(--team-primary);
 }
 
 .user-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background-color: var(--team-primary);
+  display: inline-block;
+}
+
+.mobile-hamburger-btn,
+.mobile-nav-drawer,
+.mobile-nav-backdrop {
+  display: none;
 }
 
 /* =========================================================
-   1. 최상단 배너 + 캘린더 목록(.calendar-panel) + 서킷 목록(.circuit-list-panel) -> 팀 스타일 다크 디자인
-   ========================================================= */
-body main > :first-child,
+   1단계: 전 페이지 첫 번째 상단 칸 (드라이버·개러지 팀 선택 바 포함) & 설정 좌측 프로필 패널 테마 적용
+========================================================= */
 .highlight-section,
-.highlight-panel,
+.next-gp-banner,
 .gp-highlight-panel,
-.calendar-panel,
+.season-banner,
+.team-dark-banner,
 .team-selector-bar,
-.circuit-detail-panel,
-.circuit-list-panel,
-.season-banner {
+main:has(#profile-form) > .panel:first-child {
   background-color: var(--team-header-bg) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 3px solid var(--team-primary) !important;
-  color: #FAF8F3;
+  color: #FAF8F3 !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14) !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-body main > :first-child h1,
-body main > :first-child h2,
+/* 드라이버·개러지 상단 팀 선택 창 버튼 가운데 정렬 */
+.team-selector-bar {
+  justify-content: safe center !important;
+}
+
+.highlight-section h1,
+.highlight-section h2,
 .highlight-section .hl-title,
-.highlight-panel h1,
-.highlight-panel h2,
-.gp-highlight-panel .gp-title,
-.calendar-panel .section-title,
-.circuit-detail-panel .circuit-ko-name,
-.circuit-list-panel .section-title,
-.season-banner .banner-title {
+.next-gp-banner h1,
+.next-gp-banner h2,
+.next-gp-banner .ngp-title,
+.gp-highlight-panel h1,
+.gp-highlight-panel h2,
+.season-banner h1,
+.season-banner h2,
+main:has(#profile-form) > .panel:first-child .panel-title {
   color: #FFFFFF !important;
 }
 
-body main > :first-child p,
-.highlight-section .hl-desc,
-.highlight-panel p,
-.gp-highlight-panel .gp-circuit,
-.circuit-detail-panel .circuit-en-name,
-.circuit-detail-panel .circuit-history {
+.highlight-section p,
+.highlight-section .hl-sub,
+.next-gp-banner p,
+.next-gp-banner .ngp-circuit,
+.gp-highlight-panel p,
+.season-banner p {
   color: rgba(250, 248, 243, 0.8) !important;
 }
 
-.highlight-section .hl-date {
-  color: rgba(250, 248, 243, 0.65) !important;
+/* 설정(settings.html) 좌측 프로필 패널 라벨 가독성 및 상단 닉네임·이메일 카드 팀 메인 컬러 테두리 */
+main:has(#profile-form) > .panel:first-child .panel-header {
+  border-bottom-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-.highlight-section .hl-primary-btn {
-  background-color: var(--team-primary) !important;
-  color: #FFFFFF !important;
+main:has(#profile-form) > .panel:first-child .form-label {
+  color: rgba(250, 248, 243, 0.94) !important;
 }
 
-/* 캘린더 & 서킷 필터 버튼 팀 다크 배너 전용 스타일 */
-.calendar-panel .filter-btn,
-.circuit-list-panel .filter-btn {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  color: #FAF8F3 !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+main:has(#profile-form) > .panel:first-child .profile-hero {
+  border: 2px solid var(--team-primary) !important;
+  border-left: 6px solid var(--team-primary) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
 }
 
-.calendar-panel .filter-btn:hover,
-.circuit-list-panel .filter-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-}
-
-.calendar-panel .filter-btn.active,
-.circuit-list-panel .filter-btn.active {
-  background-color: var(--team-primary) !important;
-  color: #FFFFFF !important;
-  border-color: var(--team-primary) !important;
-}
-
-/* 배너 내부 보조 카드/버튼은 따뜻한 크림 톤 유지 */
-body main > :first-child .hl-sub-btn,
-.gp-highlight-panel .countdown-box,
-.gp-highlight-panel .circuit-intro-btn,
-.gp-highlight-panel .session-card,
-.calendar-panel .race-card,
-.circuit-detail-panel .most-wins-box,
-.circuit-detail-panel .circuit-specs-grid,
-.circuit-detail-panel .track-map-box,
-.circuit-list-panel .circuit-card,
-.season-banner .season-summary-box {
+.ngp-countdown,
+.ngp-session-box,
+.countdown-box,
+.season-summary-box {
   background-color: var(--warm-bg-card) !important;
   color: var(--warm-text-main) !important;
 }
 
-.gp-highlight-panel .session-header-title,
-.gp-highlight-panel .session-name,
-.gp-highlight-panel .session-time,
-.gp-highlight-panel .cd-num,
-.calendar-panel .rc-name,
-.calendar-panel .rc-bottom,
-.circuit-detail-panel .mw-driver,
-.circuit-detail-panel .spec-value,
-.circuit-list-panel .cc-name,
-.circuit-list-panel .cc-bottom,
-.circuit-list-panel .cc-winner,
-.season-banner .season-summary-box {
-  color: var(--warm-text-main) !important;
+.ngp-countdown *,
+.ngp-session-box *,
+.countdown-box *,
+.season-summary-box * {
+  color: var(--warm-text-main);
 }
 
-.calendar-panel .race-card:hover,
-.calendar-panel .race-card.selected,
-.circuit-list-panel .circuit-card:hover,
-.circuit-list-panel .circuit-card.selected {
-  background-color: var(--warm-bg-hover) !important;
-}
-
-.team-selector-bar .team-pill-btn {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  color: #FAF8F3 !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-
-.team-selector-bar .team-pill-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-}
-
-.team-selector-bar .team-pill-btn.active {
-  background-color: var(--team-primary) !important;
-  color: #FFFFFF !important;
-  border-color: var(--team-primary) !important;
+.ngp-session-header,
+.session-header {
+  border-bottom: 2px solid var(--team-primary) !important;
 }
 
 /* =========================================================
-   2. 나머지 모든 아래 섹션들 -> 웜톤 디자인 (#EAE5DC / #F3EFE7)
-   ========================================================= */
-/* index.html 순위표 2단 그리드(.standings-ratio-grid) 바깥 래퍼는 투명 처리 */
-.standings-ratio-grid,
-.standings-grid,
-.standings-section,
-.standings-wrapper {
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
+   2단계: 표(Table) 팀 테마 스타일링 (메인 순위 게이지 바는 각 팀 고유 컬러 유지)
+========================================================= */
+.table-wrapper {
+  background-color: var(--warm-bg-card) !important;
+  border: 1px solid var(--warm-border) !important;
+  border-top: 3px solid var(--team-primary) !important;
+  border-radius: 6px;
+  overflow: hidden;
 }
 
-/* 1단계: 모든 페이지의 개별 패널 + 컨스트럭터/드라이버 순위표 박스(.dash-panel) 각각 */
-.next-gp-banner,
-.next-gp-panel,
+table.result-table thead,
+table.result-table th {
+  background-color: var(--team-header-bg) !important;
+  color: #FFFFFF !important;
+  border-bottom: 2px solid var(--team-primary) !important;
+}
+
+table.result-table td {
+  border-color: var(--warm-border) !important;
+  color: var(--warm-text-main);
+}
+
+table.result-table tbody tr:hover {
+  background-color: var(--warm-bg-hover) !important;
+}
+
+/* =========================================================
+   3단계: 일반 보조 패널 및 내부 카드 웜톤 유지
+========================================================= */
 .dash-panel,
 .results-panel,
-.standings-card,
-.standings-panel,
-.constructor-card,
-.driver-standings-card,
-.constructor-panel,
-.driver-panel,
-.settings-panel,
-.profile-panel,
-.team-selector-panel,
-.driver-scroll-box,
-.driver-detail-panel,
-.history-panel,
+.calendar-panel,
 .panel,
+.driver-scroll-box,
+.garage-hero,
 .chart-panel,
-.roster-panel,
-.predict-panel,
-.predict-card,
-.rules-card,
-.ranking-card,
-.garage-panel,
-.garage-hero {
+.roster-panel {
   background-color: var(--warm-bg-panel) !important;
-  border: 1px solid var(--warm-border) !important;
+  box-shadow: 0 4px 20px rgba(45, 35, 20, 0.06) !important;
 }
 
-/* 캘린더 및 서킷 상단 필터 바 및 그리드는 개별 패널 테두리 제거 */
-.calendar-top-bar,
-.race-grid,
-.list-top-bar,
-.circuit-grid {
-  background-color: transparent !important;
-  border: none !important;
-}
-
-/* 2단계: 내부 카드·순위표 각 행·입력창 (#ECECEC, #E2E2E2 대체 -> 소프트 웜 크림) */
 .hl-sub-btn,
-.ngp-countdown,
 .ngp-calendar-link,
-.ngp-session-box,
 .con-row,
-.drv-row,
 .drv-full-row,
-.standing-row,
-.constructor-row,
-.driver-row,
-.countdown-box,
-.circuit-intro-btn,
 .session-card,
 .tab-btn,
-.table-wrapper,
 .filter-btn,
 .race-card,
 .form-input,
 .toggle-row,
 .theme-card,
-.driver-card,
 .driver-photo-box,
 .year-btn,
-.season-summary-box,
 .rank-row,
 .chart-container,
-.roster-card,
-.circuit-card,
-.circuit-stat-box,
-.circuit-specs-grid,
-.track-map-box,
-.pick-row,
-.team-pick-row {
+.roster-card {
   background-color: var(--warm-bg-card) !important;
 }
 
-/* 3단계: 호버 및 선택된 카드 상태 (따뜻한 크림 화이트) */
+.driver-card,
+.theme-card.default-f1-card {
+  background-color: var(--warm-bg-card-alt) !important;
+}
+
+/* 드라이버(driver.html) 및 팀 소개(garage.html) 상단 팀 선택 창 버튼 스타일 */
+.team-pill-btn {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.team-pill-btn:hover:not(.active) {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+}
+
+.tab-btn.active,
+.year-btn.active,
+.team-pill-btn.active {
+  background-color: var(--team-primary) !important;
+  color: #FFFFFF !important;
+  border-color: var(--team-primary) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.filter-btn.active {
+  background-color: var(--team-header-bg) !important;
+  color: #FFFFFF !important;
+}
+
 .hl-sub-btn:hover,
 .ngp-calendar-link:hover,
-.circuit-intro-btn:hover,
 .con-row:hover,
-.drv-row:hover,
 .drv-full-row:hover,
-.standing-row:hover,
-.constructor-row:hover,
-.driver-row:hover,
 .tab-btn:hover,
 .filter-btn:hover,
 .race-card:hover,
@@ -380,80 +352,277 @@ body main > :first-child .hl-sub-btn,
 .theme-card.default-f1-card.active,
 .year-btn:hover,
 .rank-row:hover,
-.roster-card:hover,
-.circuit-card:hover,
-.circuit-card.selected,
-table.result-table tbody tr:hover,
-.ngp-session-row.main-race,
-.session-row.main-race,
-.most-wins-box {
+.roster-card:hover {
   background-color: var(--warm-bg-hover) !important;
 }
 
-/* =========================================================
-   3. Settings 프로필 패널(.panel:has(.profile-hero)) 전용 시인성 & 외곽선 보강
-   ========================================================= */
-.panel:has(.profile-hero) .panel-header {
-  border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+.ngp-session-row.main-race,
+.session-row.main-race {
+  background-color: var(--warm-bg-hover) !important;
 }
 
-.panel:has(.profile-hero) .form-label {
-  color: rgba(250, 248, 243, 0.92) !important;
+.narrative-box,
+.driver-narrative,
+.driver-specs,
+.team-stats,
+.rc-driver-line {
+  background-color: rgba(252, 251, 248, 0.78) !important;
 }
 
-.panel:has(.profile-hero) .save-feedback {
-  color: #86efac !important;
-}
-
-.panel:has(.profile-hero) .profile-hero {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  border: 2px solid var(--team-primary) !important;
-  border-left: 6px solid var(--team-primary) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
-}
-
-.panel:has(.profile-hero) .hero-nick {
-  color: #FFFFFF !important;
-}
-
-.panel:has(.profile-hero) .hero-email {
-  color: rgba(250, 248, 243, 0.85) !important;
-}
-
-/* Garage 페이지 배경 오버레이 & 내부 카드 웜톤 전환 */
 .garage-overlay {
   background: linear-gradient(
     90deg,
-    rgba(243, 239, 231, 0.97) 0%,
-    rgba(243, 239, 231, 0.91) 48%,
-    rgba(243, 239, 231, 0.30) 76%,
-    rgba(243, 239, 231, 0.06) 100%
+    rgba(238, 232, 222, 0.96) 0%,
+    rgba(238, 232, 222, 0.90) 48%,
+    rgba(238, 232, 222, 0.25) 76%,
+    rgba(238, 232, 222, 0.05) 100%
   ) !important;
 }
 
-.garage-content .narrative-box,
-.garage-content .team-stats,
-.driver-card .driver-narrative,
-.driver-card .driver-specs {
-  background-color: rgba(250, 248, 243, 0.85) !important;
+.panel-header,
+.rc-bottom,
+.rc-note {
+  border-color: var(--warm-border) !important;
+}
+
+.kst-tag,
+.ngp-kst-tag,
+.rc-tag:not(.next):not(.quali-done):not(.done),
+.rc-change-tag:not(.changed) {
+  background-color: #DFD7CA !important;
+  color: #3D372E !important;
+}
+
+svg.trend-svg line {
+  stroke: var(--warm-border) !important;
+}
+
+.driver-scroll-box::-webkit-scrollbar-track {
+  background: var(--warm-bg-panel) !important;
+}
+
+.driver-scroll-box::-webkit-scrollbar-thumb,
+.driver-full-list::-webkit-scrollbar-thumb,
+.history-scroll::-webkit-scrollbar-thumb {
+  background-color: #C4BBAE !important;
+  border-color: var(--warm-bg-panel) !important;
+}
+
+.team-selector-bar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.28) !important;
 }
 
 @media (max-width: 900px) {
   .garage-overlay {
-    background: rgba(243, 239, 231, 0.94) !important;
+    background: rgba(238, 232, 222, 0.93) !important;
   }
 }
 
+/* =========================================================
+   모바일 전용 (768px 이하): 상단 헤더 완전 고정 + 햄버거 세로 드로어 + 백드롭
+========================================================= */
 @media (max-width: 768px) {
+  body {
+    padding-top: 63px !important;
+  }
+
+  header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 1000 !important;
+  }
+
   .header-inner {
-    height: auto;
-    padding: 10px 14px;
-    flex-wrap: wrap;
+    height: 60px !important;
+    padding: 0 16px !important;
+    flex-wrap: nowrap !important;
   }
-  .global-nav {
-    order: 3;
-    width: 100%;
-    padding-top: 4px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  .global-nav,
+  .header-user-pill {
+    display: none !important;
   }
+
+  .mobile-hamburger-btn {
+    display: inline-flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 42px;
+    height: 42px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .mobile-hamburger-btn:hover,
+  .mobile-hamburger-btn.is-open {
+    background-color: var(--team-primary);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .hamburger-line {
+    width: 20px;
+    height: 2px;
+    background-color: #FFFFFF;
+    border-radius: 2px;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+
+  .mobile-hamburger-btn.is-open .hamburger-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .mobile-hamburger-btn.is-open .hamburger-line:nth-child(2) {
+    opacity: 0;
+  }
+
+  .mobile-hamburger-btn.is-open .hamburger-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .mobile-nav-backdrop {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 13, 11, 0.62);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 990;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .mobile-nav-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-nav-drawer {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed;
+    top: 63px;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 63px);
+    overflow-y: auto;
+    background-color: var(--team-header-bg);
+    border-bottom: 3px solid var(--team-primary);
+    padding: 14px 16px 22px;
+    gap: 8px;
+    z-index: 995;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    transform: translateY(-14px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  }
+
+  .mobile-nav-drawer.is-open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-drawer-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    margin-bottom: 4px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    border-left: 3px solid var(--team-primary);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .mobile-drawer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .mobile-drawer-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+  }
+
+  .mobile-drawer-link.active {
+    background-color: var(--team-primary);
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* =========================================================
+   공통 최하단 푸터 & RAPI 로고 (그랑프리 예고 창 절반 크기 & 정중앙 정렬)
+========================================================= */
+.global-footer {
+  width: 100%;
+  max-width: 1200px;
+  margin: 48px auto 36px;
+  padding: 28px 20px 16px;
+  border-top: 1px solid var(--warm-border);
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px;
+  text-align: center !important;
+  box-sizing: border-box;
+}
+
+.footer-rapi-logo {
+  display: block !important;
+  margin: 0 auto !important;
+  width: min(460px, 50vw) !important;
+  max-height: 115px !important;
+  height: auto !important;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  opacity: 0.94;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.footer-rapi-logo:hover {
+  transform: scale(1.02);
+  opacity: 1;
+}
+
+.footer-copy {
+  margin: 0 auto !important;
+  width: 100%;
+  text-align: center !important;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--warm-text-sub);
+  letter-spacing: 0.4px;
 }
