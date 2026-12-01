@@ -77,7 +77,11 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: filter 0.15s ease;
+      transition: filter 0.15s ease, background-color 0.15s ease;
+    }
+
+    .logout-btn.is-login {
+      background: var(--team-primary, #E10600);
     }
 
     .logout-btn:hover {
@@ -382,7 +386,7 @@
           <h2>MEMBER PROFILE</h2>
           <div class="header-actions">
             <span class="db-badge" id="dbStatusBadge">SUPABASE CONNECTED</span>
-            <button type="button" class="logout-btn" id="logoutBtn">로그아웃</button>
+            <button type="button" class="logout-btn is-login" id="logoutBtn">로그인</button>
           </div>
         </div>
 
@@ -397,7 +401,7 @@
 
         <div class="form-group">
           <label for="memberIdInput">회원 ID</label>
-          <input type="text" id="memberIdInput" value="guest_f1" readonly />
+          <input type="text" id="memberIdInput" value="guest" readonly />
         </div>
 
         <div class="form-group">
@@ -582,7 +586,7 @@
 
         <!-- 캐딜락 아래쪽 테마 카드 바깥 여백(변경사항 저장 맞은편) 버튼 -->
         <a
-          href="https://github.com/mokoko1024-sketch/RAPI_OSS/tree/main/apk"
+          href="https://github.com/mokoko1024-sketch/RAPI_OSS/releases"
           target="_blank"
           rel="noopener noreferrer"
           class="apk-standalone-btn"
@@ -596,6 +600,21 @@
   <script>
     const supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
     let selectedTeamId = getSavedTeamId();
+    let isLoggedIn = false;
+
+    function updateAuthActionButton(loggedIn) {
+      isLoggedIn = loggedIn;
+      const authBtn = document.getElementById('logoutBtn');
+      if (!authBtn) return;
+
+      if (loggedIn) {
+        authBtn.textContent = '로그아웃';
+        authBtn.classList.remove('is-login');
+      } else {
+        authBtn.textContent = '로그인';
+        authBtn.classList.add('is-login');
+      }
+    }
 
     function selectTeamCard(teamId) {
       const theme = getTeamTheme(teamId);
@@ -619,7 +638,7 @@
       if (!userData) return;
       const nickname = userData.nickname || localStorage.getItem('pitstop_user_nickname') || 'GUEST';
       const email = userData.email || localStorage.getItem('pitstop_user_email') || 'guest@pitstop.kr';
-      const memberId = userData.username || userData.user_id || (email.includes('@') ? email.split('@')[0] : 'guest_f1');
+      const memberId = userData.username || userData.user_id || (email.includes('@') ? email.split('@')[0] : 'guest');
 
       document.getElementById('memberIdInput').value = memberId;
       document.getElementById('nicknameInput').value = nickname;
@@ -641,10 +660,15 @@
     document.addEventListener('DOMContentLoaded', async () => {
       renderGlobalHeader('settings');
 
+      const storedNick = localStorage.getItem('pitstop_user_nickname');
+      const storedEmail = localStorage.getItem('pitstop_user_email');
+      const hasLocalUser = Boolean(storedNick && storedNick !== 'GUEST');
+      updateAuthActionButton(hasLocalUser);
+
       selectTeamCard(selectedTeamId);
       applyUserProfileToForm({
-        nickname: localStorage.getItem('pitstop_user_nickname'),
-        email: localStorage.getItem('pitstop_user_email'),
+        nickname: storedNick,
+        email: storedEmail,
         username: localStorage.getItem('pitstop_user_id'),
         favorite_driver: localStorage.getItem('pitstop_favorite_driver'),
         bio: localStorage.getItem('pitstop_bio'),
@@ -656,6 +680,8 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session?.user) {
           currentUserId = session.user.id;
+          updateAuthActionButton(true);
+
           applyUserProfileToForm({
             email: session.user.email,
             username: session.user.user_metadata?.username || session.user.email?.split('@')[0],
@@ -674,6 +700,8 @@
             if (profile.favorite_team) localStorage.setItem('pitstop_team_theme', profile.favorite_team);
             renderGlobalHeader('settings');
           }
+        } else {
+          updateAuthActionButton(hasLocalUser);
         }
       } catch (err) {
         console.warn('Supabase 프로필 조회 중 알림:', err);
@@ -727,6 +755,10 @@
       });
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (!isLoggedIn) {
+          location.href = './login.html';
+          return;
+        }
         try {
           await supabaseClient.auth.signOut();
         } catch (e) {}
