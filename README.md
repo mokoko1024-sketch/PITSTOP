@@ -18,8 +18,8 @@
 
 | 학번 | 이름 | GitHub | 담당 역할 |
 | :--- | :--- | :--- | :--- |
-| `20261309` | 이준영 | [@mokoko1024-sketch](https://github.com/mokoko1024-sketch) | 기획 및 프론트엔드 개발, 아키텍처 설계, API·Supabase 연동, Android 패키징 |
-| `20261279` | 최재형 | [@gdboy60-lab](https://github.com/gdboy60-lab) | 백엔드 개발 및 유저 피드백 |
+| `20261309` | 이준영 | [@mokoko1024-sketch](https://github.com/mokoko1024-sketch) | 기획 및 프론트엔드 개발, 아키텍처 설계, Android 패키징 |
+| `20261279` | 최재형 | [@gdboy60-lab](https://github.com/gdboy60-lab) | 백엔드 개발 및 유저 피드백, API·Supabase 연동 |
 
 ---
 
