@@ -1,14 +1,14 @@
-# PITSTOP — F1 시즌 트래커 & 팬 커뮤니티 앱 (Web · Android)
+ㅁㅁ# PITSTOP — F1 시즌 트래커 & 팬 커뮤니티 앱 (Web · Android)
 
 동양미래대학교 오픈소스소프트웨어 프로젝트 (Team RAPI)
 >공동 깃허브 개설중 원인 불명의 문제가 발생해서 계정 공유를 통해 작업 한 점 양해 부탁드립니다
 
 > 🌐 **웹에서 바로 실행하기 (별도 설치·환경 세팅 불필요):**
-> 👉 **https://mokoko1024-sketch.github.io/RAPI_OSS/**
+> 👉 **https://mokoko1024-sketch.github.io/PITSTOP/**
 > PC 및 모바일 브라우저에서 위 링크를 열면 서버 실행이나 패키지 설치 없이 즉시 모든 기능을 이용할 수 있습니다.
 >
 > 📱 **안드로이드 앱(APK) 다운로드 및 저장소:**
-> * **APK 다운로드:** [GitHub Releases](https://github.com/mokoko1024-sketch/RAPI_OSS/tree/main/apk) (최신 버전 `PITSTOP.apk` 내려받기 후 설치)
+> * **APK 다운로드:** [GitHub Releases](https://github.com/mokoko1024-sketch/PITSTOP/tree/main/apk) (최신 버전 `PITSTOP.apk` 내려받기 후 설치)
 > * **GitHub 저장소:** https://github.com/mokoko1024-sketch/RAPI_OSS
 > * **DB 스키마 예시:** [`pitstop_supabase_schema.sql`](./pitstop_supabase_schema.sql)
 
