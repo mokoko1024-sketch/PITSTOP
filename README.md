@@ -7,7 +7,7 @@
 > PC 및 모바일 브라우저에서 위 링크를 열면 별도의 환경 설정 없이 즉시 모든 기능을 이용할 수 있습니다.
 >
 > 📱 **안드로이드 앱(APK) 다운로드 및 저장소:**
-> * **APK 다운로드:** [GitHub Releases](https://github.com/mokoko1024-sketch/RAPI_OSS/releases) (최신 버전 `app-debug.apk` 내려받기 후 설치)
+> * **APK 다운로드:** [GitHub Releases](https://github.com/mokoko1024-sketch/RAPI_OSS/releases) (최신 버전 `PITSTOP.apk` 내려받기 후 설치)
 > * **GitHub 저장소:** https://github.com/mokoko1024-sketch/RAPI_OSS
 
 ## 팀원
